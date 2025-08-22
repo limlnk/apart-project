@@ -8,8 +8,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -57,7 +55,7 @@ public class ApartHomeService implements ApartServiceInter {
 		
 		String lawdCd = "11110";
         //
-		// 1. 역지오 코딩
+		// 역지오 코딩
 		try {
 			lawdCd=getLawdCdByCoordinates(latitude, longitude, kakaopayapikey);
 			
@@ -66,54 +64,228 @@ public class ApartHomeService implements ApartServiceInter {
 		}
 		
 		
-		// 2. ✅ 30일간의 모든 거래 데이터 수집 (중복 제거 안함)
-	    ArrayList<ItemDto> allItemList = new ArrayList<>();
-	    List<String> searchDates = generateLast30Days(); // 정확히 30일
-	    
-	    System.out.println("수집할 날짜 목록: " + searchDates.size() + "일");
-	    
-	    int totalProcessed = 0;
-	    int successfulRequests = 0;
-	    
-	    for (String dateYMD : searchDates) {
-	        try {
-	            System.out.println("(" + (totalProcessed + 1) + "/30) " + dateYMD + " 데이터 수집 중...");
-	            
-	            // 각 날짜별로 데이터 요청
-	            List<ItemDto> dailyData = getApartmentDataForDate(lawdCd, dateYMD);
-	            allItemList.addAll(dailyData);
-	            
-	            successfulRequests++;
-	            System.out.println("✅ " + dateYMD + " 완료: " + dailyData.size() + "건");
-	            
-	            // API 호출 제한을 위한 딜레이 (1초)
-	            Thread.sleep(1000);
-	            
-	        } catch (Exception e) {
-	            System.out.println("❌ " + dateYMD + " 수집 실패: " + e.getMessage());
-	        }
-	        
-	        totalProcessed++;
-	    }
-	    
-	    
-	    System.out.println("🎉 데이터 수집 완료!");
-	    System.out.println("- 처리된 일수: " + totalProcessed + "일");
-	    System.out.println("- 성공한 요청: " + successfulRequests + "개");
-	    System.out.println("- 총 수집 데이터: " + allItemList.size() + "건");
-	    
-	    // ✅ 중복 제거 하지 않고 모든 데이터 전송
-	    // 대신 아파트별로 그룹화된 데이터도 함께 전송
-	    Map<String, List<ItemDto>> apartmentGroups = groupByApartment(allItemList);
-	    
-	    model.addAttribute("itemlist", allItemList); // 모든 거래 데이터
-	    model.addAttribute("apartmentGroups", apartmentGroups); // 아파트별 그룹
-	    model.addAttribute("success", true);
-	    model.addAttribute("totalCount", allItemList.size());
-	    model.addAttribute("apartmentCount", apartmentGroups.size());
-	    model.addAttribute("searchPeriod", "최근 30일");
+		
         
-        
+        url = "https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev"
+            + "?serviceKey="
+            + "qp8wzF43OZMPUZ036wTUmZoWl58VwjS0g6iW3RilDc0JthVh4i9Oi7XLvXvEebyFgiB%2B1sSuZFKG3rz9bczHIw%3D%3D"
+            + "&LAWD_CD="+lawdCd
+            + "&DEAL_YMD="
+            + "202112"
+            + "&pageNo="
+            + "1"
+            + "&numOfRows="
+            + "100";
+
+        try {
+            // URL 객체로 만들기
+            URL requestUrl = new URL(url);
+            HttpURLConnection conn = (HttpURLConnection) requestUrl.openConnection();
+            
+            // HTTP 요청 설정 (선택사항이지만 권장)
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Accept", "application/xml");
+
+            int responseCode = conn.getResponseCode();
+            System.out.println("Response Code: " + responseCode);
+
+            BufferedReader reader = null;
+            if (responseCode >= 200 && responseCode < 300) {
+                reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+                System.out.println("응답이 성공했습니다.");
+            } else {
+                // 오류 스트림에서 읽기
+                reader = new BufferedReader(new InputStreamReader(conn.getErrorStream(), "UTF-8"));
+                System.out.println("응답이 실패했습니다.");
+            }
+
+            String line;
+            StringBuilder response = new StringBuilder();
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+                response.append(System.lineSeparator()); // 줄바꿈 추가 (선택사항)
+                
+            }
+   
+            reader.close();
+            conn.disconnect();
+
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance(); // ✅ 이렇게 해야 함
+            DocumentBuilder builder=factory.newDocumentBuilder();
+            InputSource is=new InputSource(new StringReader(response.toString()));
+            Document doc=builder.parse(is);
+            
+            NodeList items=doc.getElementsByTagName("item");
+            
+            
+            ArrayList<ItemDto> itemlist=new ArrayList<>();
+            
+            
+            for (int i = 0; i < items.getLength(); i++) {
+                Element item = (Element) items.item(i);
+
+                // 아파트 기본 정보
+                String aptName = getTagValue("aptNm", item);
+                String aptSeq = getTagValue("aptSeq", item);
+                String buildYear = getTagValue("buildYear", item);
+                String excluUseAr = getTagValue("excluUseAr", item);
+                String floor = getTagValue("floor", item);
+                
+                // 위치 정보 (지번)
+                String sggCd = getTagValue("sggCd", item);
+                String umdCd = getTagValue("umdCd", item);
+                String umdNm = getTagValue("umdNm", item);
+                String jibun = getTagValue("jibun", item);
+                String bonbun = getTagValue("bonbun", item);
+                String bubun = getTagValue("bubun", item);
+                
+                // 위치 정보 (도로명)
+                String roadNm = getTagValue("roadNm", item);
+                String roadNmBonbun = getTagValue("roadNmBonbun", item);
+                String roadNmBubun = getTagValue("roadNmBubun", item);
+                String roadNmSggCd = getTagValue("roadNmSggCd", item);
+
+                // 거래 정보
+                String dealAmount = getTagValue("dealAmount", item);
+                String dealYear = getTagValue("dealYear", item);
+                String dealMonth = getTagValue("dealMonth", item);
+                String dealDay = getTagValue("dealDay", item);
+                String dealingGbn = getTagValue("dealingGbn", item);
+                String estateAgentSggNm = getTagValue("estateAgentSggNm", item);
+
+                // 기타 정보
+                String landCd = getTagValue("landCd", item);
+                String landLeaseholdGbn = getTagValue("landLeaseholdGbn", item);
+                String buyerGbn = getTagValue("buyerGbn", item);
+                String slerGbn = getTagValue("slerGbn", item);
+                String cdealDay = getTagValue("cdealDay", item);
+                String cdealType = getTagValue("cdealType", item);
+                String rgstDate = getTagValue("rgstDate", item);
+                String roadNmCd = getTagValue("roadNmCd", item);
+                String roadNmSeq = getTagValue("roadNmSeq", item);
+                String roadNmbCd = getTagValue("roadNmbCd", item);
+                String aptDong = getTagValue("aptDong", item);
+                
+                //위치 정보 (지번)
+                System.out.println("sggCd:"+sggCd);
+                System.out.println("umdCd:"+umdCd);
+                System.out.println("umdNm:"+ umdNm);
+                System.out.println("jibun"+jibun);
+                System.out.println("bonbun:"+bonbun);
+                System.out.println("bubun:"+bubun);
+                
+                //위치 정보 (도로명)
+                System.out.println("roadNm:"+roadNm);
+                System.out.println("roadNmBonbun:"+roadNmBonbun);
+                System.out.println("roadNmBubun: "+roadNmBubun);
+                System.out.println("roadNmSggCd:"+roadNmSggCd);
+                
+          
+                
+                
+                System.out.println("주소: "+estateAgentSggNm+" " +umdNm+" "+" "+jibun+ " "+roadNm+" "+roadNmBonbun);
+                System.out.println("아파트 정보:"+aptName+" "+buildYear+" "+" "+excluUseAr+" "+floor);
+                
+                String address=estateAgentSggNm+" "+umdNm+" "+jibun+" "+roadNm+" "+roadNmBonbun;
+                String apartinfo=aptName+" "+buildYear+" "+excluUseAr+" "+floor; 
+                
+                // ✅ 각 아파트마다 독립적인 좌표 변수 사용
+                String[] coordinates = KakaoGeoCoder(address, kakaopayapikey);
+                String currentX = coordinates[0]; // 경도
+                String currentY = coordinates[1]; // 위도
+                
+                
+                System.out.println("==== ITEM " + (i+1) + " ====");
+                System.out.println("🏢 [아파트 정보]");
+                System.out.println("  아파트명: " + aptName);
+                System.out.println("  아파트 일련번호: " + aptSeq);
+                System.out.println("  건축연도: " + buildYear + "년");
+                System.out.println("  전용면적: " + excluUseAr + "㎡");
+                System.out.println("  층수: " + floor + "층");
+                System.out.println("  동: " + (aptDong.isEmpty() ? "정보없음" : aptDong));
+                
+                System.out.println("📍 [위치 정보]");
+                System.out.println("  지역: " + estateAgentSggNm);
+                System.out.println("  읍면동: " + umdNm);
+                System.out.println("  지번: " + jibun + 
+                    (bonbun.isEmpty() ? "" : "-" + bonbun) + 
+                    (bubun.isEmpty() || bubun.equals("0000") ? "" : "-" + bubun));
+                System.out.println("  도로명: " + roadNm + " " + roadNmBonbun + 
+                    (roadNmBubun.isEmpty() || roadNmBubun.equals("00000") ? "" : "-" + roadNmBubun));
+                System.out.println("  시군구코드: " + sggCd);
+                System.out.println("  읍면동코드: " + umdCd);
+                
+                System.out.println("💰 [거래 정보]");
+                System.out.println("  거래금액: " + dealAmount + "만원");
+                System.out.println("  거래일: " + dealYear + "년 " + dealMonth + "월 " + dealDay + "일");
+                System.out.println("  거래구분: " + dealingGbn);
+                
+                System.out.println("📋 [상세 정보]");
+                System.out.println("  토지코드: " + landCd);
+                System.out.println("  토지임대차구분: " + (landLeaseholdGbn.equals("N") ? "일반소유" : landLeaseholdGbn));
+                System.out.println("  구매자구분: " + (buyerGbn.isEmpty() ? "정보없음" : buyerGbn));
+                System.out.println("  판매자구분: " + (slerGbn.isEmpty() ? "정보없음" : slerGbn));
+                System.out.println("  해제사유발생일: " + (cdealDay.isEmpty() ? "정보없음" : cdealDay));
+                System.out.println("  해제여부: " + (cdealType.isEmpty() ? "정보없음" : cdealType));
+                System.out.println("  등기일자: " + (rgstDate.isEmpty() ? "정보없음" : rgstDate));
+                
+                System.out.println("----------------------");
+                
+                // ItemDto에 모든 정보 추가
+                itemlist.add(new ItemDto(
+                    aptName,           // 아파트명
+                    aptSeq,            // 아파트일련번호
+                    buildYear,         // 건축연도
+                    excluUseAr,        // 전용면적
+                    floor,             // 층수
+                    aptDong,           // 동
+                    sggCd,             // 시군구코드
+                    umdCd,             // 읍면동코드
+                    umdNm,             // 읍면동명
+                    jibun,             // 지번
+                    bonbun,            // 본번
+                    bubun,             // 부번
+                    roadNm,            // 도로명
+                    roadNmBonbun,      // 도로명본번
+                    roadNmBubun,       // 도로명부번
+                    roadNmSggCd,       // 도로명시군구코드
+                    dealAmount,        // 거래금액
+                    dealYear,          // 거래년도
+                    dealMonth,         // 거래월
+                    dealDay,           // 거래일
+                    dealingGbn,        // 거래구분
+                    estateAgentSggNm,  // 중개업소시군구명
+                    landCd,            // 토지코드
+                    landLeaseholdGbn,  // 토지임대차구분
+                    buyerGbn,          // 구매자구분
+                    slerGbn,           // 판매자구분
+                    cdealDay,          // 해제사유발생일
+                    cdealType,         // 해제여부
+                    rgstDate,          // 등기일자
+                    roadNmCd,          // 도로명코드
+                    roadNmSeq,         // 도로명일련번호
+                    roadNmbCd,         // 도로명지상지하코드
+                    
+                    currentX,			//경도
+                    currentY			//위도
+                ));
+                
+             
+            }
+            
+            // 전체 응답을 출력
+            System.out.println("API Response:");
+            System.out.println(response.toString());
+
+            model.addAttribute("itemlist",itemlist);
+            model.addAttribute("success", true);
+            model.addAttribute("response",response.toString());
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            model.addAttribute("error", "API 호출 중 오류가 발생했습니다: " + e.getMessage());
+            model.addAttribute("success", false);
+        }
     }
     
     //w3c 
@@ -125,195 +297,6 @@ public class ApartHomeService implements ApartServiceInter {
         }
         return "";
     }
-    
-    
-    //
-    // 정확히 30일간의 날짜 생성 (YYYYMMDD 형식)
-    private List<String> generateLast30Days() {
-        List<String> dates = new ArrayList<>();
-        Calendar cal = Calendar.getInstance();
-        
-        for (int i = 0; i < 30; i++) {
-            int year = cal.get(Calendar.YEAR);
-            int month = cal.get(Calendar.MONTH) + 1;
-            int day = cal.get(Calendar.DAY_OF_MONTH);
-            
-            String dateStr = String.format("%04d%02d%02d", year, month, day);
-            dates.add(dateStr);
-            
-            // 하루 전으로 이동
-            cal.add(Calendar.DAY_OF_MONTH, -1);
-        }
-        
-        return dates;
-    }
-    
-    //
-    // 특정 날짜의 아파트 데이터 수집
-    private List<ItemDto> getApartmentDataForDate(String lawdCd, String dealYMD) throws Exception {
-        List<ItemDto> dateItems = new ArrayList<>();
-        int pageNo = 1;
-        int numOfRows = 100;
-        boolean hasMoreData = true;
-        
-        // 날짜에서 년월 추출 (YYYYMM)
-        String yearMonth = dealYMD.substring(0, 6);
-        
-        while (hasMoreData) {
-            String url = "https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev"
-                + "?serviceKey=" + "qp8wzF43OZMPUZ036wTUmZoWl58VwjS0g6iW3RilDc0JthVh4i9Oi7XLvXvEebyFgiB%2B1sSuZFKG3rz9bczHIw%3D%3D"
-                + "&LAWD_CD=" + lawdCd
-                + "&DEAL_YMD=" + yearMonth // API는 YYYYMM 형식만 지원
-                + "&pageNo=" + pageNo
-                + "&numOfRows=" + numOfRows;
-            
-            try {
-                URL requestUrl = new URL(url);
-                HttpURLConnection conn = (HttpURLConnection) requestUrl.openConnection();
-                conn.setRequestMethod("GET");
-                conn.setRequestProperty("Accept", "application/xml");
-
-                int responseCode = conn.getResponseCode();
-                
-                if (responseCode >= 200 && responseCode < 300) {
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
-                    StringBuilder response = new StringBuilder();
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        response.append(line);
-                    }
-                    reader.close();
-                    conn.disconnect();
-
-                    // XML 파싱
-                    DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-                    DocumentBuilder builder = factory.newDocumentBuilder();
-                    InputSource is = new InputSource(new StringReader(response.toString()));
-                    Document doc = builder.parse(is);
-                    
-                    NodeList items = doc.getElementsByTagName("item");
-                    
-                    if (items.getLength() == 0) {
-                        hasMoreData = false;
-                        break;
-                    }
-                    
-                    // 각 아이템 처리
-                    for (int i = 0; i < items.getLength(); i++) {
-                        Element item = (Element) items.item(i);
-                        ItemDto itemDto = parseApartmentItem(item);
-                        if (itemDto != null) {
-                            dateItems.add(itemDto);
-                        }
-                    }
-                    
-                    pageNo++;
-                    Thread.sleep(200); // 페이지당 딜레이
-                    
-                } else {
-                    hasMoreData = false;
-                }
-                
-            } catch (Exception e) {
-                System.out.println("날짜 " + dealYMD + " 처리 중 오류: " + e.getMessage());
-                hasMoreData = false;
-            }
-        }
-        
-        return dateItems;
-    }
-    
-    //
- // 아파트 아이템 파싱 (기존 코드를 메서드로 분리)
-    private ItemDto parseApartmentItem(Element item) {
-        try {
-            // 기본 정보 추출
-            String aptName = getTagValue("aptNm", item);
-            String aptSeq = getTagValue("aptSeq", item);
-            String buildYear = getTagValue("buildYear", item);
-            String excluUseAr = getTagValue("excluUseAr", item);
-            String floor = getTagValue("floor", item);
-            
-            // 위치 정보
-            String sggCd = getTagValue("sggCd", item);
-            String umdCd = getTagValue("umdCd", item);
-            String umdNm = getTagValue("umdNm", item);
-            String jibun = getTagValue("jibun", item);
-            String bonbun = getTagValue("bonbun", item);
-            String bubun = getTagValue("bubun", item);
-            String roadNm = getTagValue("roadNm", item);
-            String roadNmBonbun = getTagValue("roadNmBonbun", item);
-            String roadNmBubun = getTagValue("roadNmBubun", item);
-            String roadNmSggCd = getTagValue("roadNmSggCd", item);
-            
-            // 거래 정보
-            String dealAmount = getTagValue("dealAmount", item);
-            String dealYear = getTagValue("dealYear", item);
-            String dealMonth = getTagValue("dealMonth", item);
-            String dealDay = getTagValue("dealDay", item);
-            String dealingGbn = getTagValue("dealingGbn", item);
-            String estateAgentSggNm = getTagValue("estateAgentSggNm", item);
-            
-            // 기타 정보
-            String landCd = getTagValue("landCd", item);
-            String landLeaseholdGbn = getTagValue("landLeaseholdGbn", item);
-            String buyerGbn = getTagValue("buyerGbn", item);
-            String slerGbn = getTagValue("slerGbn", item);
-            String cdealDay = getTagValue("cdealDay", item);
-            String cdealType = getTagValue("cdealType", item);
-            String rgstDate = getTagValue("rgstDate", item);
-            String roadNmCd = getTagValue("roadNmCd", item);
-            String roadNmSeq = getTagValue("roadNmSeq", item);
-            String roadNmbCd = getTagValue("roadNmbCd", item);
-            String aptDong = getTagValue("aptDong", item);
-            
-            // 주소 생성 및 좌표 가져오기
-            String address = estateAgentSggNm + " " + umdNm + " " + jibun + " " + roadNm + " " + roadNmBonbun;
-            String[] coordinates = KakaoGeoCoder(address, kakaopayapikey);
-            String currentX = coordinates[0]; // 경도
-            String currentY = coordinates[1]; // 위도
-            
-            return new ItemDto(
-                aptName, aptSeq, buildYear, excluUseAr, floor, aptDong,
-                sggCd, umdCd, umdNm, jibun, bonbun, bubun,
-                roadNm, roadNmBonbun, roadNmBubun, roadNmSggCd,
-                dealAmount, dealYear, dealMonth, dealDay, dealingGbn, estateAgentSggNm,
-                landCd, landLeaseholdGbn, buyerGbn, slerGbn, cdealDay, cdealType, rgstDate,
-                roadNmCd, roadNmSeq, roadNmbCd, currentX, currentY
-            );
-            
-        } catch (Exception e) {
-            System.out.println("아이템 파싱 중 오류: " + e.getMessage());
-            return null;
-        }
-    }
-    
-    //
-    // ✅ 아파트별로 그룹화 (좌측 사이드바용)
-    private Map<String, List<ItemDto>> groupByApartment(List<ItemDto> allItems) {
-        Map<String, List<ItemDto>> groups = new LinkedHashMap();
-        
-        for (ItemDto item : allItems) {
-            String aptKey = item.getAptName() + "_" + item.getUmdNm(); // 아파트명 + 동명
-            
-            if (!groups.containsKey(aptKey)) {
-                groups.put(aptKey, new ArrayList<>());
-            }
-            groups.get(aptKey).add(item);
-        }
-        
-        // 각 아파트의 거래 이력을 날짜순으로 정렬 (최신순)
-        for (List<ItemDto> apartmentDeals : groups.values()) {
-            apartmentDeals.sort((a, b) -> {
-                String dateA = a.getDealYear() + a.getDealMonth() + a.getDealDay();
-                String dateB = b.getDealYear() + b.getDealMonth() + b.getDealDay();
-                return dateB.compareTo(dateA); // 내림차순 (최신 → 과거)
-            });
-        }
-        
-        return groups;
-    }
-    
     
     //지도에 집중하면 더 나을까
     //주소로 위도 경도 찾기 api
