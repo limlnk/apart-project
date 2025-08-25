@@ -4,9 +4,11 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +18,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.ui.Model;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
@@ -24,6 +27,8 @@ import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
 
 import com.apartinfo.apart.dao.ApartIDao;
+import com.apartinfo.apart.dto.ApartDto;
+import com.apartinfo.apart.dto.ApartOrderDto;
 import com.apartinfo.apart.dto.ItemDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -35,7 +40,7 @@ public class ApartHomeService implements ApartServiceInter {
     
     private String url;
     private String apiurl;
-    private String kakaopayapikey="d1b3416f07275e5515d6e5f5f3fdb500";
+    private String kakaomapapikey="d1b3416f07275e5515d6e5f5f3fdb500";
 
     public ApartHomeService(ApartIDao apartIDao) {
         this.apartIDao = apartIDao;
@@ -57,7 +62,7 @@ public class ApartHomeService implements ApartServiceInter {
         //
 		// 역지오 코딩
 		try {
-			lawdCd=getLawdCdByCoordinates(latitude, longitude, kakaopayapikey);
+			lawdCd=getLawdCdByCoordinates(latitude, longitude, kakaomapapikey);
 			
 		}catch(Exception e) {
 			e.printStackTrace();
@@ -121,6 +126,11 @@ public class ApartHomeService implements ApartServiceInter {
             ArrayList<ItemDto> itemlist=new ArrayList<>();
             
             
+            //중복 거래내역 검증
+            int savedCount=0;
+            int duplicateCount=0;
+            
+            
             for (int i = 0; i < items.getLength(); i++) {
                 Element item = (Element) items.item(i);
 
@@ -180,7 +190,9 @@ public class ApartHomeService implements ApartServiceInter {
                 System.out.println("roadNmBubun: "+roadNmBubun);
                 System.out.println("roadNmSggCd:"+roadNmSggCd);
                 
-          
+                
+                //decimal
+                BigDecimal decimalExcluUseAr=new BigDecimal(excluUseAr);
                 
                 
                 System.out.println("주소: "+estateAgentSggNm+" " +umdNm+" "+" "+jibun+ " "+roadNm+" "+roadNmBonbun);
@@ -190,7 +202,7 @@ public class ApartHomeService implements ApartServiceInter {
                 String apartinfo=aptName+" "+buildYear+" "+excluUseAr+" "+floor; 
                 
                 // ✅ 각 아파트마다 독립적인 좌표 변수 사용
-                String[] coordinates = KakaoGeoCoder(address, kakaopayapikey);
+                String[] coordinates = KakaoGeoCoder(address, kakaomapapikey);
                 String currentX = coordinates[0]; // 경도
                 String currentY = coordinates[1]; // 위도
                 
@@ -230,6 +242,58 @@ public class ApartHomeService implements ApartServiceInter {
                 System.out.println("  등기일자: " + (rgstDate.isEmpty() ? "정보없음" : rgstDate));
                 
                 System.out.println("----------------------");
+                
+                
+                
+                //ApartDto에 추가                
+                /*ArrayList<ApartDto> apartlist=new ArrayList<>();*/
+                ApartDto apartDto=new ApartDto();
+                apartDto.setAptNm(aptName);
+                apartDto.setAptSeq(aptSeq);
+                apartDto.setBuildYear(Integer.parseInt(buildYear));
+                apartDto.setBonbun(bonbun);
+                apartDto.setBubun(bubun);
+                apartDto.setJibun(jibun);
+                apartDto.setLandCd(landCd);
+                apartDto.setLandLeaseholdGbn(landLeaseholdGbn);
+                apartDto.setRoadNm(roadNm);
+                apartDto.setRoadNmBonbun(roadNmBonbun);  // ✅ 추가
+                apartDto.setRoadNmBubun(roadNmBubun);
+                apartDto.setRoadNmSeq(roadNmSeq);
+                apartDto.setRoadNmbCd(roadNmbCd);        // ✅ 추가
+                apartDto.setRoadNmCd(roadNmCd);
+                apartDto.setSggCd(sggCd);                // ✅ roadNmSggCd -> sggCd로 수정
+                apartDto.setUmdCd(umdCd);
+                apartDto.setUmdNm(umdNm);
+ 
+                
+                // 2. 아파트 생성
+                Long apart_id=getOrCreateApartId(apartDto);
+                
+                //ApartOrderDto에 추가
+                ApartOrderDto apartOrderDto=new ApartOrderDto();
+                apartOrderDto.setApart_id(apart_id);
+                apartOrderDto.setDealAmount(dealAmount);
+                apartOrderDto.setDealYear(Integer.parseInt(dealYear));
+                apartOrderDto.setDealMonth(Integer.parseInt(dealMonth));
+                apartOrderDto.setDealDay(Integer.parseInt(dealDay));
+                apartOrderDto.setFloor(floor);
+                apartOrderDto.setExcluUseAr(decimalExcluUseAr);
+                apartOrderDto.setBuyerGbn(buyerGbn);
+                apartOrderDto.setSlerGbn(slerGbn);
+                apartOrderDto.setEstateAgentSggNm(estateAgentSggNm);
+                
+                // 3.아파트 거래 내역 생성
+                //apartIDao.apart_Order_write(apartOrderDto);
+
+                
+                // 3.아파트 거래 내역 생성
+	            try {
+	            	apartIDao.apart_order_write(apartOrderDto);
+	            	savedCount++;
+	            }catch(DuplicateKeyException e) {
+	            	duplicateCount++;
+	            }
                 
                 // ItemDto에 모든 정보 추가
                 itemlist.add(new ItemDto(
@@ -272,7 +336,16 @@ public class ApartHomeService implements ApartServiceInter {
                 
              
             }
+            System.out.println("저장: "+savedCount+"건, 중복: "+duplicateCount+"건");
             
+            // 1.db에 아파트 apart 정보를 저장
+            
+            
+            
+            // 2.db에 아파트 매매 거래내역 apart_order 정보를 저장
+          
+            	
+        
             // 전체 응답을 출력
             System.out.println("API Response:");
             System.out.println(response.toString());
@@ -287,6 +360,25 @@ public class ApartHomeService implements ApartServiceInter {
             model.addAttribute("success", false);
         }
     }
+    
+    //중복체크
+    private Long getOrCreateApartId(ApartDto apartDto) {
+    	
+    	
+    	
+    	Long apart_id=apartIDao.apart_select_by_apart_seq(apartDto.getAptSeq());
+
+    	if(apart_id==null) {
+    		apartIDao.apart_write(apartDto);
+    		Long newApartId=apartDto.getApart_id();
+    		System.out.println("새 아파트 생성:"+apartDto.getAptNm()+" (ID: "+newApartId+")");
+    		return newApartId;
+    	}else {
+    		System.out.println("이미 존재하는 아파트입니다.");
+    		return apart_id;
+    	}
+    }
+    
     
     //w3c 
     private String getTagValue(String tag, Element element) {

@@ -10,6 +10,26 @@
   	<select id="list">
   	
   	</select>
+  	
+  	<select id="apart_select_by_apart_seq" parameterType="com.apartinfo.apart.dto.ApartDto" resultType="Long">
+  		select apart_id,aptNm,aptSeq,buildYear,bonbun,bubun,jibun,landCd,landLeaseholdGbn,roadNm,roadNmBonbun,roadNmBubun,roadNmCd,roadNmSeq,roadNmSggCd,roadNmbCd,sggCd,umdCd,umdNm
+		from apart
+		where aptSeq=#{aptSeq};
+  	</select>
+  	
+  	<insert id="apart_write" parameterType="com.apartinfo.apart.dto.ApartDto">
+	  	<selectKey keyProperty="apart_id" resultType="Long" order="AFTER">
+	        SELECT LAST_INSERT_ID()
+	    </selectKey>
+  		insert into apart(aptNm,aptSeq,buildYear,bonbun,bubun,jibun,landCd,landLeaseholdGbn,roadNm,roadNmBonbun,roadNmBubun,roadNmCd,roadNmSeq,roadNmSggCd,roadNmbCd,sggCd,umdCd,umdNm) 
+		values(#{aptNm},#{aptSeq},#{buildYear},#{bonbun},#{bubun},#{jibun},#{landCd},#{landLeaseholdGbn},#{roadNm},#{roadNmBonbun},#{roadNmBubun},#{roadNmCd},#{roadNmSeq},#{roadNmSggCd},#{roadNmbCd},#{sggCd},#{umdCd},#{umdNm});
+  	</insert>
+  	
+  	<insert id="apart_order_write" parameterType="com.apartinfo.apart.dto.ApartOrderDto">
+  		insert into apart_order(apart_id,dealAmount,dealYear,dealMonth,dealDay,floor,excluUseAr,buyerGbn,slerGbn,estateAgentSggNm)
+		values(#{apart_id},#{dealAmount},#{dealYear},#{dealMonth},#{dealDay},#{floor},#{excluUseAr},#{buyerGbn},#{slerGbn},#{estateAgentSggNm});
+  	</insert>
+  	
 
 </mapper>
 

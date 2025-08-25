@@ -37,9 +37,9 @@ pageEncoding="UTF-8"%>
 <!-- 해당 위치에 마커 표시 -->
 <!-- 해당 위치에 마커 표시 -->
 <c:forEach var="item" items="${itemlist}" varStatus="status">
-	       model.addAttribute("itemlist", allItemList); // 모든 거래 데이터
+	     <!--   model.addAttribute("itemlist", allItemList); // 모든 거래 데이터
 	    model.addAttribute("apartmentGroups", apartmentGroups); // 아파트별 그룹
-		
+ -->		
 	
 
 	<p>${item.x }</p>

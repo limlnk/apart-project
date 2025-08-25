@@ -15,5 +15,6 @@
 <a href="home">home</a>
 <a href="chart">chart</a>
 <a href="map">map</a>
+<a href="apart_write">apart_write</a>
 </body>
 </html>
