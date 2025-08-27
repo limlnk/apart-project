@@ -7,9 +7,9 @@
 <title>Insert title here</title>
 </head>
 <body>
-<%@ include file="../header.jsp" %>
+<%@ include file="./header.jsp" %>
+<h2>graph</h2>
 
-<h2>map</h2>
 
 </body>
 </html>

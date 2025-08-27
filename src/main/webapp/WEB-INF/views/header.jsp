@@ -13,8 +13,11 @@
 
 
 <a href="home">home</a>
-<a href="chart">chart</a>
 <a href="map">map</a>
-<a href="apart_write">apart_write</a>
+<a href="chart">chart</a>
+<a href="graph">graph</a>
+<!-- <a href="apart_write">apart_write</a> --> 
+<!-- <a href="apart_write_excel">apart_write_excel</a> -->
+<a href="upload_excel">upload_excel</a>
 </body>
 </html>

@@ -10,7 +10,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -31,40 +33,43 @@ public class ApartWriteService implements ApartServiceInter {
     private ApartIDao apartIDao;
     private String serviceKey = "qp8wzF43OZMPUZ036wTUmZoWl58VwjS0g6iW3RilDc0JthVh4i9Oi7XLvXvEebyFgiB%2B1sSuZFKG3rz9bczHIw%3D%3D";
     
+    // 오류 목록 저장
+    private List<ErrorInfo> errorList = new ArrayList<>();
+    
     // 전국 모든 시군구 코드 (LAWD_CD 앞 5자리)
     private final String[] ALL_LAWD_CODES = {
-        // 서울특별시
-        "11110", "11140", "11170", "11200", "11215", "11230", "11260", "11290", 
-        "11305", "11320", "11350", "11380", "11410", "11440", "11470", "11500", 
-        "11530", "11545", "11560", "11590", "11620", "11650", "11680", "11710", "11740",
-        
-        // 부산광역시
-        "26110", "26140", "26170", "26200", "26230", "26260", "26290", "26320", 
-        "26350", "26380", "26410", "26440", "26470", "26500", "26530", "26710",
-        
-        // 대구광역시
-        "27110", "27140", "27170", "27200", "27230", "27260", "27290", "27710",
-        
-        // 인천광역시
-        "28110", "28140", "28177", "28185", "28200", "28237", "28245", "28260", "28710", "28720",
-        
-        // 광주광역시
-        "29110", "29140", "29155", "29170", "29200",
-        
-        // 대전광역시
-        "30110", "30140", "30170", "30200", "30230",
-        
-        // 울산광역시
-        "31110", "31140", "31170", "31200", "31710",
-        
-        // 세종특별자치시
-        "36110",
-        
-        // 경기도 (주요 시군구만 일부 포함 - 실제로는 31개 시군 모두 포함해야 함)
-        "41110", "41130", "41150", "41170", "41190", "41210", "41220", "41250", "41270", "41280",
-        "41290", "41310", "41360", "41370", "41390", "41410", "41430", "41450", "41460", "41480",
-        "41500", "41550", "41570", "41590", "41610", "41630", "41650", "41670", "41800", "41820", "41830"
+			/*
+			 * // 서울특별시 "11110", "11140", "11170", "11200", "11215", "11230", "11260",
+			 * "11290", "11305", "11320", "11350", "11380", "11410", "11440", "11470",
+			 * "11500", "11530", "11545", "11560", "11590", "11620", "11650", "11680",
+			 * "11710", "11740",
+			 * 
+			 * // 부산광역시 "26110", "26140", "26170", "26200", "26230", "26260", "26290",
+			 * "26320", "26350", "26380", "26410", "26440", "26470", "26500", "26530",
+			 * "26710",
+			 * 
+			 * // 대구광역시 "27110", "27140", "27170", "27200", "27230", "27260", "27290",
+			 * "27710",
+			 * 
+			 * // 인천광역시 "28110", "28140", "28177", "28185", "28200", "28237", "28245",
+			 * "28260", "28710", "28720",
+			 * 
+			 * // 광주광역시 "29110", "29140", "29155", "29170", "29200",
+			 * 
+			 * // 대전광역시 "30110", "30140", "30170", "30200", "30230",
+			 * 
+			 * // 울산광역시 "31110", "31140", "31170", "31200", "31710",
+			 * 
+			 * // 세종특별자치시 "36110",
+			 * 
+			 * // 경기도 (주요 시군구만 일부 포함 - 실제로는 31개 시군 모두 포함해야 함) "41110", "41130", "41150",
+			 * "41170", "41190", "41210", "41220", "41250", "41270", "41280", "41290",
+			 * "41310", "41360", "41370", "41390", "41410", "41430", "41450", "41460",
+			 * "41480", "41500", "41550", "41570", "41590", "41610", "41630", "41650",
+			 * "41670", "41800", "41820", "41830"
+			 */
         // 강원도, 충청북도, 충청남도, 전라북도, 전라남도, 경상북도, 경상남도, 제주도 등 추가 필요
+    		
     };
 
     public ApartWriteService(ApartIDao apartIDao) {
@@ -78,6 +83,11 @@ public class ApartWriteService implements ApartServiceInter {
         int totalSavedCount = 0;
         int totalDuplicateCount = 0;
         int totalErrorCount = 0;
+        
+        
+        // // 오류 목록 초기화
+        errorList.clear();
+        
         
         // 최근 1개월 기간 설정 (2025-07-25 ~ 2025-08-25)
         List<String> targetMonths = getRecentMonths();
@@ -106,16 +116,18 @@ public class ApartWriteService implements ApartServiceInter {
                     System.out.println("  📅 " + dealYmd + " - 저장: " + result.savedCount + 
                                      "건, 중복: " + result.duplicateCount + "건");
                     
-                    // ✅ 중간 통계 출력
+                    // 중간 통계 출력 (오류 요약 포함)
                     if (currentTask % 10 == 0) {
-                        System.out.println("📊 중간 집계: 저장 " + totalSavedCount + "건, 중복 " + totalDuplicateCount + "건");
+                        System.out.println("📊 중간 집계: 저장 " + totalSavedCount + "건, 중복 " + totalDuplicateCount + 
+                                         "건, 오류 " + errorList.size() + "건");
                         
-                        // DB 상태 확인
-                        try {
-                            // DAO에 카운트 메서드가 있다면 사용
-                            System.out.println("💾 현재 DB 상태 확인 중...");
-                        } catch (Exception e) {
-                            System.out.println("💾 DB 상태 확인 실패: " + e.getMessage());
+                        // 최근 오류 3건 출력
+                        if (!errorList.isEmpty()) {
+                            System.out.println("🚨 최근 오류 현황:");
+                            int startIdx = Math.max(0, errorList.size() - 3);
+                            for (int i = startIdx; i < errorList.size(); i++) {
+                                System.out.println("  " + (i+1) + ". " + errorList.get(i).toString());
+                            }
                         }
                     }
                     
@@ -123,6 +135,11 @@ public class ApartWriteService implements ApartServiceInter {
                     Thread.sleep(1000);
                     
                 } catch (Exception e) {
+                	
+                	// ✅ 오류 정보 저장
+                    ErrorInfo errorInfo = new ErrorInfo(lawdCd, dealYmd, e);
+                    errorList.add(errorInfo);
+                    
                     totalErrorCount++;
                     System.err.println("❌ 오류 발생 [" + lawdCd + "-" + dealYmd + "]: " + e.getMessage());
                     e.printStackTrace();
@@ -136,6 +153,47 @@ public class ApartWriteService implements ApartServiceInter {
             }
         }
         
+        // ✅ 오류 상세 요약 출력
+        if (!errorList.isEmpty()) {
+            System.out.println("\n" + "=".repeat(50));
+            System.out.println("🚨 오류 상세 내역 (" + errorList.size() + "건)");
+            System.out.println("=".repeat(50));
+            
+            // 오류 유형별 통계
+            Map<String, Long> errorTypeCount = errorList.stream()
+                .collect(Collectors.groupingBy(e -> e.errorType, Collectors.counting()));
+            
+            System.out.println("📊 오류 유형별 통계:");
+            errorTypeCount.forEach((type, count) -> 
+                System.out.println("  - " + type + ": " + count + "건"));
+            
+            System.out.println("\n📋 오류 상세 목록:");
+            for (int i = 0; i < errorList.size(); i++) {
+                ErrorInfo error = errorList.get(i);
+                System.out.println(String.format("%3d. [%s-%s] %s", 
+                    i+1, error.lawdCd, error.dealYmd, error.errorType));
+                System.out.println("     메시지: " + error.errorMessage);
+                System.out.println("     위치: " + error.stackTrace);
+                System.out.println();
+            }
+            
+            // 가장 많이 발생한 오류 지역 분석
+            Map<String, Long> errorRegionCount = errorList.stream()
+                .collect(Collectors.groupingBy(e -> e.lawdCd, Collectors.counting()));
+            
+            if (errorRegionCount.size() > 1) {
+                System.out.println("🗺️ 오류 발생 지역별 통계:");
+                errorRegionCount.entrySet().stream()
+                    .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                    .forEach(entry -> 
+                        System.out.println("  - 지역코드 " + entry.getKey() + ": " + entry.getValue() + "건"));
+            }
+            
+        } else {
+            System.out.println("✅ 모든 작업이 성공적으로 완료되었습니다!");
+        }
+        
+        //출력
         System.out.println("\n=== 전국 데이터 수집 완료 ===");
         System.out.println("🎯 전체 저장: " + totalSavedCount + "건");
         System.out.println("🔄 전체 중복: " + totalDuplicateCount + "건");
@@ -243,11 +301,10 @@ public class ApartWriteService implements ApartServiceInter {
                     // 거래 내역 생성
                     ApartOrderDto orderDto = createApartOrderDto(item, apartId);
                     
-                    // 거래 내역 저장
-                    apartIDao.apart_order_write(orderDto);
-                    savedCount++;
-                    processedCount++;
-                    
+					/*
+					 * // 거래 내역 저장 apartIDao.apart_order_write(orderDto); savedCount++;
+					 * processedCount++;
+					 */
                 } catch (DuplicateKeyException e) {
                     duplicateCount++;
                     processedCount++;
@@ -393,27 +450,25 @@ public class ApartWriteService implements ApartServiceInter {
     private Long getOrCreateApartId(ApartDto apartDto) {
         String aptSeq = apartDto.getAptSeq();
         System.out.println("🔍 아파트 검색: " + aptSeq + " (" + apartDto.getAptNm() + ")");
-        
-        Long apartId = apartIDao.apart_select_by_apart_seq(aptSeq);
+        Long apartId=null;
+		/* Long apartId = apartIDao.apart_select_by_apart_seq(aptSeq); */
         System.out.println("🔍 검색 결과: " + apartId);
         
         if (apartId == null) {
             try {
-                // 아파트 저장
-                apartIDao.apart_write(apartDto);
-                apartId = apartDto.getApart_id();
-                
+				/*
+				 * // 아파트 저장 apartIDao.apart_write(apartDto); apartId = apartDto.getApart_id();
+				 */
                 if (apartId == null) {
                     throw new RuntimeException("아파트 저장 후 ID가 null입니다.");
                 }
                 
                 System.out.println("🏗️ 새 아파트 생성: " + apartDto.getAptNm() + " (ID: " + apartId + ")");
-                
-                // ✅ 저장 즉시 확인
-                Long verifyId = apartIDao.apart_select_by_apart_seq(aptSeq);
-                if (verifyId == null || !verifyId.equals(apartId)) {
-                    throw new RuntimeException("아파트 저장 검증 실패: " + verifyId + " vs " + apartId);
-                }
+				/*
+				 * // ✅ 저장 즉시 확인 Long verifyId = apartIDao.apart_select_by_apart_seq(aptSeq); if
+				 * (verifyId == null || !verifyId.equals(apartId)) { throw new
+				 * RuntimeException("아파트 저장 검증 실패: " + verifyId + " vs " + apartId); }
+				 */
                 
             } catch (Exception e) {
                 System.err.println("❌ 아파트 저장 오류: " + e.getMessage());
@@ -450,4 +505,36 @@ public class ApartWriteService implements ApartServiceInter {
             this.duplicateCount = duplicateCount;
         }
     }
+    
+    
+    // 오류 정보를 저장할 클래스
+    private static class ErrorInfo {
+        final String lawdCd;
+        final String dealYmd;
+        final String errorType;
+        final String errorMessage;
+        final String stackTrace;
+        final long timestamp;
+        
+        ErrorInfo(String lawdCd, String dealYmd, Exception e) {
+            this.lawdCd = lawdCd;
+            this.dealYmd = dealYmd;
+            this.errorType = e.getClass().getSimpleName();
+            this.errorMessage = e.getMessage();
+            this.stackTrace = getFirstStackTrace(e);
+            this.timestamp = System.currentTimeMillis();
+        }
+        
+        private String getFirstStackTrace(Exception e) {
+            StackTraceElement[] traces = e.getStackTrace();
+            return traces.length > 0 ? traces[0].toString() : "No stack trace";
+        }
+        
+        @Override
+        public String toString() {
+            return String.format("[%s-%s] %s: %s (%s)", 
+                lawdCd, dealYmd, errorType, errorMessage, stackTrace);
+        }
+    }
+    
 }

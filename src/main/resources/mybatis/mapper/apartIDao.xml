@@ -11,25 +11,105 @@
   	
   	</select>
   	
-  	<select id="apart_select_by_apart_seq" parameterType="com.apartinfo.apart.dto.ApartDto" resultType="Long">
-  		select apart_id,aptNm,aptSeq,buildYear,bonbun,bubun,jibun,landCd,landLeaseholdGbn,roadNm,roadNmBonbun,roadNmBubun,roadNmCd,roadNmSeq,roadNmSggCd,roadNmbCd,sggCd,umdCd,umdNm
-		from apart
-		where aptSeq=#{aptSeq};
+  	<!-- 아파트 기본정보로 검색 -->
+  	<select id="apart_select" parameterType="com.apartinfo.apart.dto.ApartDto2" resultType="com.apartinfo.apart.dto.ApartDto2">
+	  	SELECT 
+	        apart_id as apartId,
+	        sgg,
+	        bunji,
+	        bonbun,
+	        bubun,
+	        danji,
+	        area,
+	        build_year as buildYear,
+	        road_name as roadName
+	    FROM apart 
+	    WHERE sgg = #{sgg}
+	      AND bonbun = #{bonbun}
+	      AND bubun = #{bubun}
+	      AND danji = #{danji}
+	      AND area = #{area}
+	    LIMIT 1
   	</select>
   	
-  	<insert id="apart_write" parameterType="com.apartinfo.apart.dto.ApartDto">
-	  	<selectKey keyProperty="apart_id" resultType="Long" order="AFTER">
-	        SELECT LAST_INSERT_ID()
-	    </selectKey>
-  		insert into apart(aptNm,aptSeq,buildYear,bonbun,bubun,jibun,landCd,landLeaseholdGbn,roadNm,roadNmBonbun,roadNmBubun,roadNmCd,roadNmSeq,roadNmSggCd,roadNmbCd,sggCd,umdCd,umdNm) 
-		values(#{aptNm},#{aptSeq},#{buildYear},#{bonbun},#{bubun},#{jibun},#{landCd},#{landLeaseholdGbn},#{roadNm},#{roadNmBonbun},#{roadNmBubun},#{roadNmCd},#{roadNmSeq},#{roadNmSggCd},#{roadNmbCd},#{sggCd},#{umdCd},#{umdNm});
-  	</insert>
-  	
-  	<insert id="apart_order_write" parameterType="com.apartinfo.apart.dto.ApartOrderDto">
-  		insert into apart_order(apart_id,dealAmount,dealYear,dealMonth,dealDay,floor,excluUseAr,buyerGbn,slerGbn,estateAgentSggNm)
-		values(#{apart_id},#{dealAmount},#{dealYear},#{dealMonth},#{dealDay},#{floor},#{excluUseAr},#{buyerGbn},#{slerGbn},#{estateAgentSggNm});
-  	</insert>
-  	
+  	<!-- 아파트 기본 정보 생성 -->
+    <insert id="apart_write" parameterType="com.apartinfo.apart.dto.ApartDto2" useGeneratedKeys="true" keyProperty="apartId">
+        INSERT INTO apart (
+            sgg, 
+            bunji, 
+            bonbun, 
+            bubun, 
+            danji, 
+            area, 
+            build_year, 
+            road_name
+        ) VALUES (
+            #{sgg}, 
+            #{bunji}, 
+            #{bonbun}, 
+            #{bubun}, 
+            #{danji}, 
+            #{area}, 
+            #{buildYear}, 
+            #{roadName}
+        )
+    </insert>
+
+	 <!--아파트 거래 내역 생성 -->
+    <insert id="apart_order_write" parameterType="com.apartinfo.apart.dto.ApartOrderDto2">
+        INSERT INTO apart_order (
+            apart_id,
+            contract_ym, 
+            contract_day, 
+            price, 
+            dong, 
+            floor, 
+            buyer, 
+            seller, 
+            cancel_reason, 
+            deal_type, 
+            realtor_loc, 
+            reg_date
+        ) VALUES (
+            #{apartId},
+            #{contractYm}, 
+            #{contractDay}, 
+            #{price}, 
+            #{dong}, 
+            #{floor}, 
+            #{buyer}, 
+            #{seller}, 
+            #{cancelReason}, 
+            #{dealType}, 
+            #{realtorLoc}, 
+            #{regDate}
+        )
+    </insert>
+    
+    <!-- 아파트 검색 -->
+    <!-- 아파트 검색어로 아파트 리스트 조회 -->
+    <select id="searchApart" parameterType="String" resultType="com.apartinfo.apart.dto.ApartDto2">
+    	select a.apart_id as apartId,a.sgg,a.bunji,a.bonbun,a.bubun,a.danji,a.area,a.build_year,a.road_name
+		from apart a
+		where a.sgg like CONCAT('%', #{keyword}, '%') 
+		or a.danji like CONCAT('%', #{keyword}, '%')
+    </select>
+	
+	<!-- 아파트 키로 아파트 정보 조회 및 거래내역 조회 리스트 -->
+	<select id="apart_select_by_id" parameterType="Long" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+		select a.apart_id as apartId,a.sgg,a.bunji,a.bonbun,a.bubun,a.danji,a.area,a.build_year as buildYear,a.road_name as roadName
+		,ao.contract_ym as contractYm
+		,ao.contract_day as contractDay,
+		ao.price,ao.dong,ao.floor,ao.buyer,ao.seller,
+		ao.cancel_reason as cancelReason,
+		ao.deal_type as dealType,
+		ao.realtor_loc as realtorLoc,
+		ao.reg_date as regDate
+		from apart a
+		left join apart_order ao on a.apart_id=ao.apart_id
+		where a.apart_id=#{apartId}
+	</select>
+
 
 </mapper>
 

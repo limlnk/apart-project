@@ -1,8 +1,10 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
-pageEncoding="UTF-8"%>
-
+    pageEncoding="UTF-8"%>
+    
+    
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+    
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,10 +12,9 @@ pageEncoding="UTF-8"%>
 <title>Insert title here</title>
 </head>
 <body>
-<%@ include file="../header.jsp" %>
+<%@ include file="./header.jsp" %>
 
-<h2>home</h2>
-
+<h2>map</h2>
 <div id="map" style="width:100%;height:500px;"></div>
 <div>map</div>
 <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=d1b3416f07275e5515d6e5f5f3fdb500"></script>
@@ -133,6 +134,9 @@ pageEncoding="UTF-8"%>
     <h3 style="color: #1976d2; margin: 0;">📈 총 거래 건수: ${fn:length(itemlist)}건</h3>
 </div>
 
+
+
+
 <script>
 var container = document.getElementById('map');
 
@@ -218,7 +222,7 @@ function getUserLocation(){
                 console.log("사용자 위치 감지: ", lat, lon);
                 
                 // 현재 페이지에 위치 파라미터를 추가하여 리다이렉트
-                location.href = 'home?latitude=' + lat + '&longitude=' + lon;
+                location.href = 'map?latitude=' + lat + '&longitude=' + lon;
             },
             function(error) {
                 console.error("위치 정보를 가져올 수 없습니다:", error);
