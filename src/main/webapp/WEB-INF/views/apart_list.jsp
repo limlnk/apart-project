@@ -87,7 +87,6 @@ body {
                 <p><span>시군구:</span> ${apartDto.sgg}</p>
                 <p><span>번번:</span> ${apartDto.bonbun}</p>
                 <p><span>부번:</span> ${apartDto.bubun}</p>
-                <p><span>면적:</span> ${apartDto.area}㎡</p>
                 <p><span>건축년도:</span> ${apartDto.buildYear}</p>
                 <p><span>도로명:</span> ${apartDto.roadName}</p>
             </div>

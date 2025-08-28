@@ -241,10 +241,11 @@
         <div class="section-title">📊 아파트 매매 거래내역 <span class="table-count">(총 ${fn:length(apartFlatDtos)}건)</span></div>
         <div class="table-responsive">
             <table class="transaction-table">
-                <thead>
+                <thead>           	
                     <tr>
                         <th>번호</th>
                         <th>거래 ID</th>
+                       	<th>면적</th>
                         <th>계약년월</th>
                         <th>계약일</th>
                         <th>거래가격</th>
@@ -263,6 +264,7 @@
                         <tr>
                             <td><strong>${status.index + 1}</strong></td>
                             <td>${apartFlatDto.apartOrderId}</td>
+                            <td>${apartFlatDto.area }㎡</td>
                             <td>${apartFlatDto.contractYm}</td>
                             <td>${apartFlatDto.contractDay}일</td>
                             <td class="price-cell">💰 ${apartFlatDto.price}만원</td>

@@ -40,4 +40,11 @@ public class ApartFlatDto {
     String dealType;
     String realtorLoc;
     Date regDate;
+    
+    
+    //
+    // count를 통한 검색
+    private Long dealCount;   // count(price)
+    private Double avgPrice;  // avg(price)
+
 }

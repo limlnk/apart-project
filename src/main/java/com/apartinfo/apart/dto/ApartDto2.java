@@ -20,7 +20,6 @@ public class ApartDto2 {
     String bonbun;
     String bubun;
     String danji;
-    BigDecimal area;
     int buildYear;
     String roadName;
 }

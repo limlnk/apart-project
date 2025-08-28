@@ -1,5 +1,6 @@
 package com.apartinfo.apart.dto;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 import lombok.AllArgsConstructor;
@@ -15,6 +16,7 @@ import lombok.Setter;
 public class ApartOrderDto2 {
 	long apartOrderId;
     long apartId;
+    BigDecimal area;
     String contractYm;
     int contractDay;
     long price;

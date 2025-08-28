@@ -20,7 +20,6 @@
 	        bonbun,
 	        bubun,
 	        danji,
-	        area,
 	        build_year as buildYear,
 	        road_name as roadName
 	    FROM apart 
@@ -28,7 +27,6 @@
 	      AND bonbun = #{bonbun}
 	      AND bubun = #{bubun}
 	      AND danji = #{danji}
-	      AND area = #{area}
 	    LIMIT 1
   	</select>
   	
@@ -40,7 +38,6 @@
             bonbun, 
             bubun, 
             danji, 
-            area, 
             build_year, 
             road_name
         ) VALUES (
@@ -49,7 +46,6 @@
             #{bonbun}, 
             #{bubun}, 
             #{danji}, 
-            #{area}, 
             #{buildYear}, 
             #{roadName}
         )
@@ -59,6 +55,7 @@
     <insert id="apart_order_write" parameterType="com.apartinfo.apart.dto.ApartOrderDto2">
         INSERT INTO apart_order (
             apart_id,
+            area, 
             contract_ym, 
             contract_day, 
             price, 
@@ -72,6 +69,7 @@
             reg_date
         ) VALUES (
             #{apartId},
+            #{area}, 
             #{contractYm}, 
             #{contractDay}, 
             #{price}, 
@@ -89,16 +87,52 @@
     <!-- 아파트 검색 -->
     <!-- 아파트 검색어로 아파트 리스트 조회 -->
     <select id="searchApart" parameterType="String" resultType="com.apartinfo.apart.dto.ApartDto2">
-    	select a.apart_id as apartId,a.sgg,a.bunji,a.bonbun,a.bubun,a.danji,a.area,a.build_year,a.road_name
-		from apart a
-		where a.sgg like CONCAT('%', #{keyword}, '%') 
-		or a.danji like CONCAT('%', #{keyword}, '%')
-    </select>
+	    SELECT
+	        MIN(apart_id) AS apartId,
+	        sgg,
+	        bunji,
+	        bonbun,
+	        bubun,
+	        danji,
+	        build_year,
+	        road_name,
+	        MATCH(danji, sgg) AGAINST(#{keyword} IN NATURAL LANGUAGE MODE) AS base_relevance,
+	        CASE
+	            WHEN danji = #{keyword} THEN 1000
+	            WHEN danji REGEXP CONCAT('^', #{keyword}, '[0-9]$') THEN 900
+	            WHEN danji REGEXP CONCAT('^', #{keyword}, '[0-9][0-9]$') THEN 890
+	            WHEN danji LIKE CONCAT(#{keyword}, '%') AND CHAR_LENGTH(danji) <![CDATA[<=]]> (CHAR_LENGTH(#{keyword}) + 2) THEN 880
+	            WHEN danji LIKE CONCAT(#{keyword}, '%') THEN 800
+	            WHEN danji LIKE CONCAT('%', #{keyword}, '%') THEN 600
+	            WHEN sgg LIKE CONCAT('%', #{keyword}, '%') THEN 400
+	            ELSE 0
+	        END AS exactness_score,
+	        CASE
+	            WHEN danji REGEXP CONCAT('^', #{keyword}, '[0-9]+$') THEN
+	                CAST(REGEXP_REPLACE(danji, CONCAT('^', #{keyword}, '([0-9]+)$'), '\\1') AS UNSIGNED)
+	            ELSE 999999
+	        END AS number_order,
+	        CHAR_LENGTH(danji) AS name_length
+	    FROM apart
+	    WHERE MATCH(danji, sgg) AGAINST(#{keyword} IN NATURAL LANGUAGE MODE)
+	       OR danji LIKE CONCAT('%', #{keyword}, '%')
+	       OR sgg LIKE CONCAT('%', #{keyword}, '%')
+	    GROUP BY
+	        sgg, bunji, bonbun, bubun, danji, build_year, road_name
+	    ORDER BY
+	        exactness_score DESC,
+	        base_relevance DESC,
+	        name_length ASC,
+	        number_order ASC,
+	        danji ASC,
+	        apartId ASC
+	    LIMIT 100
+	</select>
 	
 	<!-- 아파트 키로 아파트 정보 조회 및 거래내역 조회 리스트 -->
 	<select id="apart_select_by_id" parameterType="Long" resultType="com.apartinfo.apart.dto.ApartFlatDto">
-		select a.apart_id as apartId,a.sgg,a.bunji,a.bonbun,a.bubun,a.danji,a.area,a.build_year as buildYear,a.road_name as roadName
-		,ao.contract_ym as contractYm
+		select a.apart_id as apartId,a.sgg,a.bunji,a.bonbun,a.bubun,a.danji,a.build_year as buildYear,a.road_name as roadName
+		,ao.area,ao.contract_ym as contractYm
 		,ao.contract_day as contractDay,
 		ao.price,ao.dong,ao.floor,ao.buyer,ao.seller,
 		ao.cancel_reason as cancelReason,
@@ -111,6 +145,37 @@
 	</select>
 
 
+	
+	<!-- 아파트 상세 내역 조회 -->
+	<select id="">
+	
+	
+	</select>
+	
+	<!-- 아파트를 검색해서 평균 가격과 함계 조회 리스트 -->
+	<select id="apart_list_with_avg_price" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+		SELECT 
+		    a.apart_id AS apartId,
+		    a.sgg,
+		    a.bunji,
+		    a.bonbun,
+		    a.bubun,
+		    a.build_year AS buildYear,
+		    a.road_name AS roadName,
+		    COUNT(ao.price) AS tradeCount,       
+		    AVG(ao.price) AS avgPrice            
+		FROM apart a
+		LEFT JOIN apart_order ao 
+		    ON a.apart_id = ao.apart_id
+		GROUP BY 
+		    a.apart_id, a.sgg, a.bunji, a.bonbun, a.bubun, a.build_year, a.road_name
+		ORDER BY a.apart_id asc
+	</select>
+	
+	
+	<!-- 도 단위의 아파트 조회 -->
+	
+	
 </mapper>
 
 

@@ -33,5 +33,8 @@ public interface ApartIDao {
 	
 	//아파트 키로 아파트 조회 및 거래내역 조회 리스트
 	public ArrayList<ApartFlatDto> apart_select_by_id(Long apart_id);
+
+	//아파트 데이터베이스에서 전부 검색하고 평균단가를 가지고 가져오는 리스트
+	public ArrayList<ApartFlatDto> apart_list_with_avg_price();
 	
 }

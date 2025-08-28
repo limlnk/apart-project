@@ -20,8 +20,16 @@
 <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=d1b3416f07275e5515d6e5f5f3fdb500"></script>
 
 
-<button onclick="getUserLocation()">버튼입니다.</button>
+<c:if test="${apartFlatDtos!=null}">
+	<c:forEach var="apartFlatDto" items="${apartFlatDtos }">
+		<p>${apartFlatDto.danji }</p>
+		<p>${apartFlatDto.avgPrice }</p>
+		;;
+	</c:forEach>
+</c:if>
 
+<button onclick="getUserLocation()">버튼입니다.</button>
+<%-- 
 <!-- 기본 데이터 표시 -->
  <c:if test="${success}">
         <p>응답 코드: ${responseCode}</p>
@@ -132,7 +140,7 @@
 <!-- 총 개수 표시 -->
 <div style="text-align: center; margin: 20px 0; padding: 15px; background-color: #e3f2fd; border-radius: 10px;">
     <h3 style="color: #1976d2; margin: 0;">📈 총 거래 건수: ${fn:length(itemlist)}건</h3>
-</div>
+</div> --%>
 
 
 
@@ -149,6 +157,21 @@ var options = {
 var map = new kakao.maps.Map(container, options);
 
 //
+// 지도 이동/줌 이벤트 등록
+kakao.maps.event.addListener(map, 'zoom_changed', function() {
+    var level = map.getLevel();
+
+    console.log("현재 줌 레벨:", level);
+
+    // 서버로 레벨 전송
+    fetch("location.href='map?zoom='" + level)
+        .then(res => res.json())
+        .then(data => {
+            // 마커 갱신
+        });
+});
+
+
 // 아파트 데이터로 마커 생성
 var apartmentPositions = [];
 

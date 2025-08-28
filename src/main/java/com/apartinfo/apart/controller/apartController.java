@@ -264,18 +264,17 @@ public class apartController {
 			                    System.err.println("등기일자 변환 오류: " + regDateStr + " (행: " + (r+1) + ")");
 			                }
 			            }
-			            
 			            // DTO 생성
 			            ApartDto2 apartDto = new ApartDto2();
 			            apartDto.setSgg(sgg);
 			            apartDto.setBonbun(bonBun);
 			            apartDto.setBubun(buBun);
 			            apartDto.setDanji(danJi);
-			            apartDto.setArea(area);
 			            apartDto.setBuildYear(buildYear);
 			            apartDto.setRoadName(roadName);
 
 			            ApartOrderDto2 apartOrderDto = new ApartOrderDto2();
+			            apartOrderDto.setArea(area);
 			            apartOrderDto.setContractYm(contractYm);
 			            apartOrderDto.setContractDay(contractDay);
 			            apartOrderDto.setPrice(price);
