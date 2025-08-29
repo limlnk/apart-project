@@ -21,7 +21,9 @@
 	        bubun,
 	        danji,
 	        build_year as buildYear,
-	        road_name as roadName
+	        road_name as roadName,
+	        latitude,					  
+    		longitude
 	    FROM apart 
 	    WHERE sgg = #{sgg}
 	      AND bonbun = #{bonbun}
@@ -39,7 +41,9 @@
             bubun, 
             danji, 
             build_year, 
-            road_name
+            road_name,
+            latitude,
+            longitude
         ) VALUES (
             #{sgg}, 
             #{bunji}, 
@@ -47,7 +51,9 @@
             #{bubun}, 
             #{danji}, 
             #{buildYear}, 
-            #{roadName}
+            #{roadName},
+            #{latitude},
+            #{longitude}
         )
     </insert>
 
@@ -160,9 +166,12 @@
 		    a.bunji,
 		    a.bonbun,
 		    a.bubun,
+            a.danji,
 		    a.build_year AS buildYear,
 		    a.road_name AS roadName,
-		    COUNT(ao.price) AS tradeCount,       
+		    a.latitude,
+            a.longitude,
+            COUNT(ao.price) AS tradeCount,       
 		    AVG(ao.price) AS avgPrice            
 		FROM apart a
 		LEFT JOIN apart_order ao 

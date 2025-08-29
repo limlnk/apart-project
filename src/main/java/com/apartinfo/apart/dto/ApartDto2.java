@@ -22,4 +22,8 @@ public class ApartDto2 {
     String danji;
     int buildYear;
     String roadName;
+    
+    //
+    BigDecimal latitude;
+    BigDecimal longitude;
 }

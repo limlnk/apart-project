@@ -19,5 +19,6 @@
 <!-- <a href="apart_write">apart_write</a> --> 
 <!-- <a href="apart_write_excel">apart_write_excel</a> -->
 <a href="upload_excel">upload_excel</a>
+<a href="search">search</a>
 </body>
 </html>

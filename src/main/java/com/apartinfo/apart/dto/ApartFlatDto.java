@@ -25,7 +25,9 @@ public class ApartFlatDto {
     BigDecimal area;
     int buildYear;
     String roadName;
-    
+    //
+    BigDecimal latitude;
+    BigDecimal longitude;
     
     //apart_order
     Long apartOrderId;

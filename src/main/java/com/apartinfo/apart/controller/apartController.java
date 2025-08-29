@@ -1,7 +1,13 @@
 package com.apartinfo.apart.controller;
 
+import java.io.BufferedReader;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -18,6 +24,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -137,6 +145,10 @@ public class apartController {
 			    
 			    
 			    for (int r = startRow; r <= sheet.getLastRowNum(); r++) {
+			    	// 서울 시청 좌표를 기본값으로 사용
+			    	BigDecimal latitude = new BigDecimal("37.5665");
+			    	BigDecimal longitude = new BigDecimal("126.9780");
+			    	
 			    	
 			        Row row = sheet.getRow(r);
 			        if (row == null) continue; // 빈 행 스킵
@@ -264,6 +276,53 @@ public class apartController {
 			                    System.err.println("등기일자 변환 오류: " + regDateStr + " (행: " + (r+1) + ")");
 			                }
 			            }
+			            
+			            
+			            //sgg와 danji로 검색해서 위도경도를 불러오는 구문
+			            
+			            
+			            String apikey="4e7e4d2b1d544d871a720858c31e72b2";
+	   	
+			            String query=sgg +" "+bonBun+" "+buBun;
+			            String apiUrl="https://dapi.kakao.com/v2/local/search/address.json?query="+URLEncoder.encode(query,"UTF-8");
+			            
+			            //https://dapi.kakao.com/v2/local/search/address.json?query=서울특별 종루 무악 &authorization&kakao "+URLEncoder.encode(query,"UTF-8");
+			            URL url=new URL(apiUrl);
+			            HttpURLConnection conn=(HttpURLConnection) url.openConnection();
+			            conn.setRequestMethod("GET");
+			            conn.setRequestProperty("Authorization", "KakaoAK " + apikey); // ✅ apiKey 붙여야 함
+			            
+			            BufferedReader br=new BufferedReader(new InputStreamReader(conn.getInputStream(),"UTF-8"));		           
+			            StringBuilder sb = new StringBuilder();
+			            String line;
+			            
+			            while((line= br.readLine())!=null){
+			            	sb.append(line);
+			            	
+			            }
+			            br.close();
+			           
+			            // JSON 파싱 (Gson 사용 예시)
+			            String response = sb.toString(); // 카카오 API 응답 JSON
+			            JSONObject json = new JSONObject(response);
+
+			            // documents 배열 추출
+			            JSONArray documents = json.getJSONArray("documents");
+
+			            if (documents.length() > 0) {
+			            	JSONObject location = documents.getJSONObject(0);
+			            	String lat= location.getString("y");
+			            	String log= location.getString("x");
+			            	
+			            	latitude =new BigDecimal(lat); 
+			            	longitude=new BigDecimal(log);       	
+			            	
+			            	System.out.println("위도: " + latitude + ", 경도: " + longitude);
+			            } else {
+			            	System.out.println("검색 결과 없음");
+			            }
+			            System.out.println("위도: " + latitude + ", 경도: " + longitude);
+			            
 			            // DTO 생성
 			            ApartDto2 apartDto = new ApartDto2();
 			            apartDto.setSgg(sgg);
@@ -272,6 +331,8 @@ public class apartController {
 			            apartDto.setDanji(danJi);
 			            apartDto.setBuildYear(buildYear);
 			            apartDto.setRoadName(roadName);
+			            apartDto.setLatitude(latitude);
+			            apartDto.setLongitude(longitude);
 
 			            ApartOrderDto2 apartOrderDto = new ApartOrderDto2();
 			            apartOrderDto.setArea(area);
@@ -305,7 +366,7 @@ public class apartController {
 			                } else {
 			                    // 새로운 아파트 - apart 테이블에 저장
 			                    int result = apartIDao.apart_write(apartDto);
-			                    
+			                    System.out.println("처리 완료 - 행: " + (r+1) + ", 단지: " + danJi + ", 가격: " + price);
 			                    if (result > 0) {
 			                        apartId = apartDto.getApartId();
 			                        System.out.println("새 아파트 저장 - ID: " + apartId + ", 단지: " + danJi);
@@ -367,6 +428,8 @@ public class apartController {
 		
 		return "redirect:/home";
 	}
+	
+	
 	
 	
 	

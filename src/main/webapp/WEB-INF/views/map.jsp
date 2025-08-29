@@ -22,12 +22,20 @@
 
 <c:if test="${apartFlatDtos!=null}">
 	<c:forEach var="apartFlatDto" items="${apartFlatDtos }">
+		<p>${apartFlatDto.apart_id }</p>
+		<p>${apartFlatDto.sgg }</p>
+		<p>${apartFlatDto.bunji }</p>
+		<p>${apartFlatDto.bonbun }</p>
+		<p>${apartFlatDto.bubun }</p>
+		<p>${apartFlatDto.buildYear }</p>
+		<p>${apartFlatDto.roadName }</p>
+		<p>${apartFlatDto.latitude }</p>
+		<p>${apartFlatDto.longitude }</p>
 		<p>${apartFlatDto.danji }</p>
 		<p>${apartFlatDto.avgPrice }</p>
-		;;
+		<p></p>
 	</c:forEach>
 </c:if>
-
 <button onclick="getUserLocation()">버튼입니다.</button>
 <%-- 
 <!-- 기본 데이터 표시 -->
@@ -156,6 +164,18 @@ var options = {
 
 var map = new kakao.maps.Map(container, options);
 
+
+kakao.maps.event.addListener(map, 'zoom_changed', function() {
+    var level = map.getLevel();
+
+    // 최대 줌 14 제한
+    if(level > 14){
+        map.setLevel(14);
+        level = 14;
+    }
+
+    loadApartData(level);
+});
 //
 // 지도 이동/줌 이벤트 등록
 kakao.maps.event.addListener(map, 'zoom_changed', function() {
@@ -171,6 +191,51 @@ kakao.maps.event.addListener(map, 'zoom_changed', function() {
         });
 });
 
+
+var markers = [];
+
+function removeAllMarkers() {
+    for(var i=0; i<markers.length; i++){
+        markers[i].setMap(null);
+    }
+    markers = [];
+}
+
+function loadApartData(level) {
+    fetch('/zoom?zoom=' + level)
+        .then(res => res.json())
+        .then(data => {
+            console.log('서버에서 받아온 데이터:', data);
+            
+            // 기존 마커 제거
+            removeAllMarkers();
+
+            // 새 데이터로 마커 생성
+            data.forEach(item => {
+                if(item.x && item.y){
+                    var marker = new kakao.maps.Marker({
+                        map: map,
+                        position: new kakao.maps.LatLng(item.y, item.x),
+                        title: item.aptName
+                    });
+                    
+                    // 인포윈도우 생성
+                    var infoContent = '<div style="padding:10px;">' +
+                                      '<h4>' + item.aptName + '</h4>' +
+                                      '<p>' + item.dealAmount + '만원</p>' +
+                                      '</div>';
+                    var infowindow = new kakao.maps.InfoWindow({ content: infoContent });
+                    
+                    kakao.maps.event.addListener(marker, 'click', function() {
+                        infowindow.open(map, marker);
+                    });
+                    
+                    markers.push(marker);
+                }
+            });
+        })
+        .catch(err => console.error(err));
+}
 
 // 아파트 데이터로 마커 생성
 var apartmentPositions = [];
