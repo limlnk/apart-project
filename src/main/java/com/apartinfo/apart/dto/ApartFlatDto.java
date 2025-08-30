@@ -1,0 +1,52 @@
+package com.apartinfo.apart.dto;
+
+import java.math.BigDecimal;
+import java.util.Date;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class ApartFlatDto {
+	
+	//apart
+	Long apartId;
+    String sgg;
+    String bunji;
+    String bonbun;
+    String bubun;
+    String danji;
+    BigDecimal area;
+    int buildYear;
+    String roadName;
+    //
+    BigDecimal latitude;
+    BigDecimal longitude;
+    
+    //apart_order
+    Long apartOrderId;
+    String contractYm;
+    int contractDay;
+    Long price;
+    String dong;
+    int floor;
+    String buyer;
+    String seller;
+    String cancelReason;
+    String dealType;
+    String realtorLoc;
+    Date regDate;
+    
+    
+    //
+    // count를 통한 검색
+    private Long dealCount;   // count(price)
+    private Double avgPrice;  // avg(price)
+
+}

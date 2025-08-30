@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- com.회사명 -->
+<mapper namespace="com.apartinfo.apart.dao.ApartIDao">
+  	
+  	
+  	<select id="list">
+  	
+  	</select>
+  	
+  	<!-- 아파트 기본정보로 검색 -->
+  	<select id="apart_select" parameterType="com.apartinfo.apart.dto.ApartDto2" resultType="com.apartinfo.apart.dto.ApartDto2">
+	  	SELECT 
+	        apart_id as apartId,
+	        sgg,
+	        bunji,
+	        bonbun,
+	        bubun,
+	        danji,
+	        build_year as buildYear,
+	        road_name as roadName,
+	        latitude,					  
+    		longitude
+	    FROM apart 
+	    WHERE sgg = #{sgg}
+	      AND bonbun = #{bonbun}
+	      AND bubun = #{bubun}
+	      AND danji = #{danji}
+	    LIMIT 1
+  	</select>
+  	
+  	<!-- 아파트 기본 정보 생성 -->
+    <insert id="apart_write" parameterType="com.apartinfo.apart.dto.ApartDto2" useGeneratedKeys="true" keyProperty="apartId">
+        INSERT INTO apart (
+            sgg, 
+            bunji, 
+            bonbun, 
+            bubun, 
+            danji, 
+            build_year, 
+            road_name,
+            latitude,
+            longitude
+        ) VALUES (
+            #{sgg}, 
+            #{bunji}, 
+            #{bonbun}, 
+            #{bubun}, 
+            #{danji}, 
+            #{buildYear}, 
+            #{roadName},
+            #{latitude},
+            #{longitude}
+        )
+    </insert>
+
+	 <!--아파트 거래 내역 생성 -->
+    <insert id="apart_order_write" parameterType="com.apartinfo.apart.dto.ApartOrderDto2">
+        INSERT INTO apart_order (
+            apart_id,
+            area, 
+            contract_ym, 
+            contract_day, 
+            price, 
+            dong, 
+            floor, 
+            buyer, 
+            seller, 
+            cancel_reason, 
+            deal_type, 
+            realtor_loc, 
+            reg_date
+        ) VALUES (
+            #{apartId},
+            #{area}, 
+            #{contractYm}, 
+            #{contractDay}, 
+            #{price}, 
+            #{dong}, 
+            #{floor}, 
+            #{buyer}, 
+            #{seller}, 
+            #{cancelReason}, 
+            #{dealType}, 
+            #{realtorLoc}, 
+            #{regDate}
+        )
+    </insert>
+    
+    <!-- 아파트 검색 -->
+    <!-- 아파트 검색어로 아파트 리스트 조회 -->
+    <select id="searchApart" parameterType="String" resultType="com.apartinfo.apart.dto.ApartDto2">
+	    SELECT
+	        MIN(apart_id) AS apartId,
+	        sgg,
+	        bunji,
+	        bonbun,
+	        bubun,
+	        danji,
+	        build_year,
+	        road_name,
+	        MATCH(danji, sgg) AGAINST(#{keyword} IN NATURAL LANGUAGE MODE) AS base_relevance,
+	        CASE
+	            WHEN danji = #{keyword} THEN 1000
+	            WHEN danji REGEXP CONCAT('^', #{keyword}, '[0-9]$') THEN 900
+	            WHEN danji REGEXP CONCAT('^', #{keyword}, '[0-9][0-9]$') THEN 890
+	            WHEN danji LIKE CONCAT(#{keyword}, '%') AND CHAR_LENGTH(danji) <![CDATA[<=]]> (CHAR_LENGTH(#{keyword}) + 2) THEN 880
+	            WHEN danji LIKE CONCAT(#{keyword}, '%') THEN 800
+	            WHEN danji LIKE CONCAT('%', #{keyword}, '%') THEN 600
+	            WHEN sgg LIKE CONCAT('%', #{keyword}, '%') THEN 400
+	            ELSE 0
+	        END AS exactness_score,
+	        CASE
+	            WHEN danji REGEXP CONCAT('^', #{keyword}, '[0-9]+$') THEN
+	                CAST(REGEXP_REPLACE(danji, CONCAT('^', #{keyword}, '([0-9]+)$'), '\\1') AS UNSIGNED)
+	            ELSE 999999
+	        END AS number_order,
+	        CHAR_LENGTH(danji) AS name_length
+	    FROM apart
+	    WHERE MATCH(danji, sgg) AGAINST(#{keyword} IN NATURAL LANGUAGE MODE)
+	       OR danji LIKE CONCAT('%', #{keyword}, '%')
+	       OR sgg LIKE CONCAT('%', #{keyword}, '%')
+	    GROUP BY
+	        sgg, bunji, bonbun, bubun, danji, build_year, road_name
+	    ORDER BY
+	        exactness_score DESC,
+	        base_relevance DESC,
+	        name_length ASC,
+	        number_order ASC,
+	        danji ASC,
+	        apartId ASC
+	    LIMIT 100
+	</select>
+	
+	<!-- 아파트 키로 아파트 정보 조회 및 거래내역 조회 리스트 -->
+	<select id="apart_select_by_id" parameterType="Long" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+		select a.apart_id as apartId,a.sgg,a.bunji,a.bonbun,a.bubun,a.danji,a.build_year as buildYear,a.road_name as roadName
+		,ao.area,ao.contract_ym as contractYm
+		,ao.contract_day as contractDay,
+		ao.price,ao.dong,ao.floor,ao.buyer,ao.seller,
+		ao.cancel_reason as cancelReason,
+		ao.deal_type as dealType,
+		ao.realtor_loc as realtorLoc,
+		ao.reg_date as regDate
+		from apart a
+		left join apart_order ao on a.apart_id=ao.apart_id
+		where a.apart_id=#{apartId}
+	</select>
+
+
+	
+	<!-- 아파트 상세 내역 조회 -->
+	<select id="">
+	
+	
+	</select>
+	
+	<!-- 아파트를 검색해서 평균 가격과 함계 조회 리스트 -->
+	<select id="apart_list_with_avg_price" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+		SELECT 
+		    a.apart_id AS apartId,
+		    a.sgg,
+		    a.bunji,
+		    a.bonbun,
+		    a.bubun,
+            a.danji,
+		    a.build_year AS buildYear,
+		    a.road_name AS roadName,
+		    a.latitude,
+            a.longitude,
+            COUNT(ao.price) AS tradeCount,       
+		    AVG(ao.price) AS avgPrice            
+		FROM apart a
+		LEFT JOIN apart_order ao 
+		    ON a.apart_id = ao.apart_id
+		GROUP BY 
+		    a.apart_id, a.sgg, a.bunji, a.bonbun, a.bubun, a.build_year, a.road_name
+		ORDER BY a.apart_id asc
+	</select>
+	
+	
+	<!-- 도 단위의 아파트 조회 -->
+	
+	
+</mapper>
+
+
+
