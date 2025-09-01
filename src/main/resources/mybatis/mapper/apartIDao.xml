@@ -181,6 +181,8 @@
 	<!-- 시,도 단위의 아파트 조회 리스트--> <!-- 히트맵 -->
 	<select id="apart_list_with_sido" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 		SELECT 
+	    AVG(a.latitude) as latitude,
+	    AVG(a.longitude) as longitude,
 	    SUBSTRING_INDEX(a.sgg, ' ', 1) AS location,
 	    AVG(ao.price) AS avgPrice,
 	    COUNT(*) AS tradeCount
@@ -194,6 +196,8 @@
 	<!-- 구,시 단위의 아파트 조회 리스트--> <!-- 히트맵 -->	
 	<select id="apart_list_with_gusi" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 		SELECT 
+   		 AVG(a.latitude) as latitude,
+	    AVG(a.longitude) as longitude,
    		SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1) AS location,
     	AVG(ao.price) AS avgPrice,
 	    COUNT(*) AS tradeCount
@@ -207,6 +211,8 @@
 	<!-- 동,구 단위의 아파트 조회 리스트--> <!-- 히트맵 -->
 	<select id="apart_list_with_donggu" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 		SELECT 
+	    AVG(a.latitude) as latitude,
+	    AVG(a.longitude) as longitude,
 	    SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1) AS location,
 	    AVG(ao.price) AS avgPrice,
 	    COUNT(*) AS tradeCount
@@ -219,13 +225,19 @@
 	
 	<!-- 일반 아파트 조회 리스트 -->
 	<select id="apart_list_with_location" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
-		select a.apart_id,sgg, avg(ao.price) ,count(*)
-		from apart a
-		left join apart_order ao on ao.apart_id=a.apart_id
+		SELECT 
+	    a.apart_id,
+	    a.sgg,
+	    a.danji,
+	    a.latitude,
+	    a.longitude,
+	    AVG(ao.price) AS avgPrice,
+	    COUNT(ao.price) AS tradeCount
+		FROM apart a
+		LEFT JOIN apart_order ao ON a.apart_id = ao.apart_id
 		where latitude between #{swLat} and #{neLat}
 		and longitude between #{swLng} and #{neLng}
-		group by 
-		substring_index(a.sgg,' ',1); 
+		GROUP BY a.apart_id, a.sgg, a.danji, a.latitude, a.longitude;
 	</select>
 	
 </mapper>

@@ -54,10 +54,10 @@ public class MapController {
 		
 		
 		try {
-	        if (Level >= 11) {
+	        if (Level >= 10) {
 	            System.out.println("시도 단위 조회 실행");
 	            result = apartIDao.apart_list_with_sido(swLat, swLng, neLat, neLng);
-	        } else if (Level <= 10 && Level >= 8) {
+	        } else if (Level <= 9 && Level >= 8) {
 	            System.out.println("구시 단위 조회 실행");
 	            result = apartIDao.apart_list_with_gusi(swLat, swLng, neLat, neLng);
 	        } else if (Level <= 7 && Level >= 5) {
