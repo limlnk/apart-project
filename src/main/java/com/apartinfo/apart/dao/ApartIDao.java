@@ -3,6 +3,7 @@ package com.apartinfo.apart.dao;
 import java.util.ArrayList;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.apartinfo.apart.dto.ApartDto;
 import com.apartinfo.apart.dto.ApartDto2;
@@ -36,5 +37,18 @@ public interface ApartIDao {
 
 	//아파트 데이터베이스에서 전부 검색하고 평균단가를 가지고 가져오는 리스트
 	public ArrayList<ApartFlatDto> apart_list_with_avg_price();
+
+	// 시,도단위의 검색
+	public ArrayList<ApartFlatDto> apart_list_with_sido(@Param("swLat") String swLat,@Param("swLng") String swLng,@Param("neLat") String neLat,@Param("neLng") String neLng);
+
+	//도,구 단위의 검색
+	public ArrayList<ApartFlatDto> apart_list_with_gusi(@Param("swLat") String swLat,@Param("swLng") String swLng,@Param("neLat") String neLat,@Param("neLng") String neLng);
+
+	//구,동 단위의 검색
+	public ArrayList<ApartFlatDto> apart_list_with_donggu(@Param("swLat") String swLat,@Param("swLng") String swLng,@Param("neLat") String neLat,@Param("neLng") String neLng);
+
+	//일반 아파트 검색
+	public ArrayList<ApartFlatDto> apart_list_with_location(@Param("swLat") String swLat,@Param("swLng") String swLng,@Param("neLat") String neLat,@Param("neLng") String neLng);
+	
 	
 }
