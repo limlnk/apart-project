@@ -22,7 +22,7 @@
 
 <c:if test="${apartFlatDtos!=null}">
 	<c:forEach var="apartFlatDto" items="${apartFlatDtos }">
-		<p>${apartFlatDto.apart_id }</p>
+		<p>${apartFlatDto.apartId }</p>
 		<p>${apartFlatDto.sgg }</p>
 		<p>${apartFlatDto.bunji }</p>
 		<p>${apartFlatDto.bonbun }</p>
@@ -167,30 +167,24 @@ var map = new kakao.maps.Map(container, options);
 
 kakao.maps.event.addListener(map, 'zoom_changed', function() {
     var level = map.getLevel();
-
+	var bounds = map.getBounds();
+	var sw = bounds.getSouthWest();
+	var ne = bounds.getNorthEast();
+	var swLat= sw.getLat();
+	var swLng= sw.getLng();
+	var neLat =ne.getLat();
+	var neLng =ne.getLng();
+	bounds.toString();
+	
+	
     // 최대 줌 14 제한
     if(level > 14){
         map.setLevel(14);
         level = 14;
     }
-
-    loadApartData(level);
-});
-//
-// 지도 이동/줌 이벤트 등록
-kakao.maps.event.addListener(map, 'zoom_changed', function() {
-    var level = map.getLevel();
-
     console.log("현재 줌 레벨:", level);
-
-    // 서버로 레벨 전송
-    fetch("location.href='map?zoom='" + level)
-        .then(res => res.json())
-        .then(data => {
-            // 마커 갱신
-        });
+    loadApartData(level,swLat,swLng,neLat,neLng);
 });
-
 
 var markers = [];
 
@@ -201,40 +195,174 @@ function removeAllMarkers() {
     markers = [];
 }
 
-function loadApartData(level) {
-    fetch('/zoom?zoom=' + level)
+//지오코드
+var geocoder =new kakao.maps.services.Geocoder();
+
+//히트맵 레이어 변수
+var heatmap;
+
+// 아파트 데이터를 히트맵으로 로드하는 함수
+function loadApartData(level, swLat, swLng, neLat, neLng) {
+    fetch('/zoom?level=' + level + "&swLat=" + swLat + "&swLng=" + swLng + "&neLat=" + neLat + "&neLng=" + neLng)
         .then(res => res.json())
         .then(data => {
             console.log('서버에서 받아온 데이터:', data);
-            
-            // 기존 마커 제거
-            removeAllMarkers();
 
-            // 새 데이터로 마커 생성
-            data.forEach(item => {
-                if(item.x && item.y){
-                    var marker = new kakao.maps.Marker({
-                        map: map,
-                        position: new kakao.maps.LatLng(item.y, item.x),
-                        title: item.aptName
-                    });
-                    
-                    // 인포윈도우 생성
-                    var infoContent = '<div style="padding:10px;">' +
-                                      '<h4>' + item.aptName + '</h4>' +
-                                      '<p>' + item.dealAmount + '만원</p>' +
-                                      '</div>';
-                    var infowindow = new kakao.maps.InfoWindow({ content: infoContent });
-                    
-                    kakao.maps.event.addListener(marker, 'click', function() {
-                        infowindow.open(map, marker);
-                    });
-                    
-                    markers.push(marker);
-                }
+            // 기존 마커와 히트맵 제거
+            removeAllMarkers();
+            removeHeatmap();
+
+            // 히트맵 데이터 준비
+            var heatmapData = [];
+            var maxPrice = 0;
+            var maxCount = 0;
+            
+            data.forEach(item->{
+				var location = item.location;
+				var avgPrice= item.avgPrice;
+				var tradeCount=item.tradeCount;
+				
+				
+				var geocoder = new kakao.maps.services.Geocoder();
+		        
+				geocoder.addressSearch(locationName, function(result, status) {
+		            if (status === kakao.maps.services.Status.OK) {
+		                resolve({
+		                    lat: parseFloat(result[0].y),
+		                    lng: parseFloat(result[0].x)
+		                    console.log('좌표:', lat ,"lng:",lng);
+		                });
+		            } else {
+		                console.warn('좌표를 찾을 수 없습니다:', locationName);
+		                resolve(null);
+		            }
+		        });
+				
+		        
             });
-        })
-        .catch(err => console.error(err));
+
+           
+}
+
+//지오코드로 받은 값을 검색
+var geocoder =new kakao.maps.services.Geocoder();
+
+function search(){
+geocoder.addressSearch(''function(result,status))
+}
+
+//히트맵 생성
+var points = [
+	
+	//화성시 데이터를 어떻게 가져오는데
+	//화성시는 지오코드로 검색, 
+  {lat:37.5665, lng:126.9780, value:10},
+  {lat:37.5651, lng:126.9895, value:7},
+  {lat:37.5700, lng:126.9768, value:15}
+];
+
+points.forEach(function(p){
+  var circle = new kakao.maps.Circle({
+      center : new kakao.maps.LatLng(p.lat, p.lng),
+      radius: 200, // m 단위
+      strokeWeight: 0,
+      fillColor: 'rgba(255,0,0,0.4)', // 빨강 반투명
+      fillOpacity: Math.min(0.1 + p.value/20, 0.8) // 값에 따라 투명도
+  });
+  circle.setMap(map);
+});
+
+// 히트맵 생성 함수
+function createHeatmap(heatmapData) {
+    heatmap = new kakao.maps.HeatMap({
+        positions: heatmapData,
+        map: map,
+        radius: 50, // 히트맵 포인트 반지름
+        opacity: 0.6, // 투명도
+        gradient: {
+            0.2: 'rgb(0, 255, 255)', // 낮은 값: 청록색
+            0.4: 'rgb(0, 255, 0)',   // 중간값: 녹색  
+            0.6: 'rgb(255, 255, 0)', // 높은값: 노란색
+            0.8: 'rgb(255, 165, 0)', // 더 높은값: 주황색
+            1.0: 'rgb(255, 0, 0)'    // 최고값: 빨간색
+        }
+    });
+}
+
+// 지역별 정보 마커 생성 (히트맵과 함께 표시)
+function createRegionMarkers(data) {
+    data.forEach(item => {
+        if (item.location && item.avgPrice && item.dealCount) {
+            getLocationCoordinates(item.location)
+                .then(coords => {
+                    if (coords) {
+                        // 커스텀 오버레이로 지역 정보 표시
+                        var overlayContent = 
+                            '<div class="region-info" style="' +
+                            'background: rgba(255,255,255,0.9); ' +
+                            'border: 2px solid #333; ' +
+                            'border-radius: 8px; ' +
+                            'padding: 8px; ' +
+                            'font-size: 12px; ' +
+                            'text-align: center; ' +
+                            'box-shadow: 0 2px 4px rgba(0,0,0,0.3);' +
+                            '">' +
+                            '<strong>' + item.location + '</strong><br>' +
+                            '평균: ' + Math.round(item.avgPrice).toLocaleString() + '만원<br>' +
+                            '거래: ' + item.dealCount + '건' +
+                            '</div>';
+
+                        var overlay = new kakao.maps.CustomOverlay({
+                            content: overlayContent,
+                            position: new kakao.maps.LatLng(coords.lat, coords.lng),
+                            yAnchor: 1
+                        });
+
+                        overlay.setMap(map);
+                        markers.push(overlay); // 나중에 제거할 수 있도록 저장
+                    }
+                });
+        }
+    });
+}
+
+// 지역명으로 좌표를 구하는 함수 (Kakao Geocoding API 사용)
+function getLocationCoordinates(locationName) {
+    return new Promise((resolve, reject) => {
+        var geocoder = new kakao.maps.services.Geocoder();
+        
+        geocoder.addressSearch(locationName, function(result, status) {
+            if (status === kakao.maps.services.Status.OK) {
+                resolve({
+                    lat: parseFloat(result[0].y),
+                    lng: parseFloat(result[0].x)
+                });
+            } else {
+                console.warn('좌표를 찾을 수 없습니다:', locationName);
+                resolve(null);
+            }
+        });
+    });
+}
+
+// 기존 히트맵 제거 함수
+function removeHeatmap() {
+    if (heatmap) {
+        heatmap.setMap(null);
+        heatmap = null;
+    }
+}
+
+// 기존 마커 제거 함수 (수정)
+function removeAllMarkers() {
+    if (markers && markers.length > 0) {
+        markers.forEach(marker => {
+            if (marker.setMap) {
+                marker.setMap(null);
+            }
+        });
+        markers = [];
+    }
 }
 
 // 아파트 데이터로 마커 생성

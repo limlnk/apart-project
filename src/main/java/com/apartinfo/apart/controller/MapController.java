@@ -32,15 +32,54 @@ public class MapController {
 	@RequestMapping(value="/zoom", method=RequestMethod.GET, produces="application/json; charset=UTF-8")
 	public List<ApartFlatDto> getApartData1(HttpServletRequest request,Model model){
 		
+		
+		System.out.println("zoomservice()");
+		
 		// 사용자의 줌 정도와 위도 경도
-		String zoomLevel=request.getParameter("zoom");
+		String level=request.getParameter("level");
 		String swLat=request.getParameter("swLat");	
 		String swLng=request.getParameter("swLng");
 		String neLat=request.getParameter("neLat");
 		String neLng=request.getParameter("neLng");
 		
+		int Level=Integer.parseInt(level);
 		
-		ArrayList<ApartFlatDto> result= null;
+		
+		System.out.println("level"+level);
+		
+		System.out.println("swLat"+swLat+"swLng"+swLng+"neLat"+neLat+"neLng"+neLng);
+		
+		ArrayList<ApartFlatDto> result= apartIDao.apart_list_with_avg_price();
+		
+		
+		
+		try {
+	        if (Level >= 11) {
+	            System.out.println("시도 단위 조회 실행");
+	            result = apartIDao.apart_list_with_sido(swLat, swLng, neLat, neLng);
+	        } else if (Level <= 10 && Level >= 8) {
+	            System.out.println("구시 단위 조회 실행");
+	            result = apartIDao.apart_list_with_gusi(swLat, swLng, neLat, neLng);
+	        } else if (Level <= 7 && Level >= 5) {
+	            System.out.println("동구 단위 조회 실행");
+	            result = apartIDao.apart_list_with_donggu(swLat, swLng, neLat, neLng);
+	        } else {
+	            System.out.println("일반 위치 조회 실행");
+	            result = apartIDao.apart_list_with_location(swLat, swLng, neLat, neLng);
+	        }
+	        
+	        
+	     // 결과 로깅
+            for (ApartFlatDto dto : result) {
+                System.out.println("결과 데이터:");
+                System.out.println("  location: " + dto.getLocation());
+                System.out.println("  avgPrice: " + dto.getAvgPrice());
+                System.out.println("  dealCount: " + dto.getTradeCount());
+                System.out.println("  ---------------");
+            }
+		}catch(Exception e) {    
+	    	e.printStackTrace();
+	    }
 		/*
 		 * try {
 		 * 

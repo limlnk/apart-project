@@ -48,5 +48,14 @@ public class ApartFlatDto {
     // count를 통한 검색
     private Long dealCount;   // count(price)
     private Double avgPrice;  // avg(price)
+    
+    
+    //위도 경도 검색
+    String location;
+    String swLat;
+    String swLng;
+    String neLat;
+    String neLng;
+    int tradeCount;
 
 }
