@@ -49,6 +49,9 @@ public interface ApartIDao {
 
 	//일반 아파트 검색
 	public ArrayList<ApartFlatDto> apart_list_with_location(@Param("swLat") String swLat,@Param("swLng") String swLng,@Param("neLat") String neLat,@Param("neLng") String neLng);
+
+	//아파트 중 신고가를 갱신한 아파트를 검색
+	public ArrayList<ApartFlatDto> apart_filter_highest();
 	
 	
 }

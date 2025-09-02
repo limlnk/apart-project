@@ -226,7 +226,7 @@
 	<!-- 일반 아파트 조회 리스트 -->
 	<select id="apart_list_with_location" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 		SELECT 
-	    a.apart_id,
+	    a.apart_id as apartId,
 	    a.sgg,
 	    a.danji,
 	    a.latitude,
@@ -238,6 +238,14 @@
 		where latitude between #{swLat} and #{neLat}
 		and longitude between #{swLng} and #{neLng}
 		GROUP BY a.apart_id, a.sgg, a.danji, a.latitude, a.longitude;
+	</select>
+	
+	<!-- 아파트 중 신고가를 갱신한 아파트 검색 -->
+	<select id="apart_filter_highest">
+		select 
+		a.apart_id as apartId,
+		
+	
 	</select>
 	
 </mapper>
