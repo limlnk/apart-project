@@ -114,6 +114,28 @@
 #price-chart-container {
   margin: 20px 0;
 }
+
+/*  */
+#price-options {
+    margin-top: 5px;
+    margin-left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hidden {
+    display: none;
+  }
+  #price-options button {
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+    padding: 5px;
+    cursor: pointer;
+  }
+  #price-options button:hover {
+    background: #dcdcdc;
+  }
+
 </style>
 
 <body>
@@ -127,10 +149,10 @@
   <h2 id="panel-title"></h2>
   
   <p id="panel-price"></p>
-  <div id="div-container">거래내역</div>
-<p id="panel-tradeCount"></p>
-
- <!-- 시세 그래프 영역 -->
+  <p id="panel-tradeCount"></p>
+  
+  <button id="panel-button"></button>
+  <!-- 시세 그래프 영역 -->
   <div id="price-chart-container" style="display: none;">
     <h3>시세 변동</h3>
     <canvas id="priceChart" width="300" height="150"></canvas>
@@ -139,6 +161,7 @@
   <!-- 거래내역 영역 -->
   <div id="trade-list-container" style="display: none;">
     <h3>거래내역</h3>
+      <div id="div-container">거래내역</div>
     <div id="trade-list" style="max-height: 400px; overflow-y: auto;">
       거래내역 테이블이 여기에 동적으로 추가됩니다
     </div>
@@ -148,10 +171,17 @@
 
 <!-- 좌측 버튼 -->
 <div id="button-container">
-	<button>가격</button>
-	<button>평형</button>
-	<button>신고가</button>
-	<button>하락거래</button>
+  <button id="price-btn">가격</button>
+  <div id="price-options" class="hidden">
+    <button data-range="0-10000">1억 미만</button>
+    <button data-range="10000-50000">1억 ~ 5억</button>
+    <button data-range="50000-100000">5억 ~ 10억</button>
+    <button data-range="100000+">10억 이상</button>
+  </div>
+
+  <button>평형</button>
+  <button>신고가</button>
+  <button>하락거래</button>
 </div>
 
 <!-- 지도 영역 -->
@@ -259,7 +289,13 @@ kakao.maps.event.addListener(map, 'zoom_changed', function() {
         level = 14;
     }
     console.log("현재 줌 레벨:", level);
-    loadApartData(level,swLat,swLng,neLat,neLng);
+    
+    /* if(activeFilter){
+		loadFilteredDate(level, swLat, swLng,neLat,neLng,activeFilter);
+    }else{
+    } */
+    
+	    loadApartData(level,swLat,swLng,neLat,neLng);	
 });
 
 //아파트 데이터를 전달하는 함수 ()
@@ -281,11 +317,11 @@ kakao.maps.event.addListener(map, 'dragend', function() {
     console.log("현재 줌 레벨:", level);
     
     //만약 버튼이 활성화되어 있으면 데이터 검색을 다시
-    if(activeFilter){
+    /* if(activeFilter){
 		loadFilteredData(level, swLat, swLng,neLat,neLng,activeFilter);
     }else{
+    } */
 	    loadApartData(level,swLat,swLng,neLat,neLng);
-    }
     
 });
 
@@ -310,14 +346,14 @@ document.addEventListener('DOMContentLoaded',function(){
 				activeFilter=this.textContent;
 			}
 			
+			console.log('활성화된 필터:', activeFilter);
 			// 필터에 따라 다른 함수 호출
-            if (activeFilter) {
+            /* if (activeFilter) {
                 loadFilteredData(level, swLat, swLng, neLat, neLng, activeFilter);
             } else {
-                loadApartData(level, swLat, swLng, neLat, neLng);
-            }
+            } */
+               
 			
-			console.log('활성화된 필터:', activeFilter);
             
             // 현재 지도 영역으로 데이터 다시 로드
             var level = map.getLevel();
@@ -329,13 +365,17 @@ document.addEventListener('DOMContentLoaded',function(){
             var neLat = ne.getLat();
             var neLng = ne.getLng();
             
+
+            
+            
             // 필터에 따라 다른 함수 호출
-            if (activeFilter) {
+            /* if (activeFilter) {
+				
                 loadFilteredData(level, swLat, swLng, neLat, neLng, activeFilter);
             } else {
-                loadApartData(level, swLat, swLng, neLat, neLng);
-            }
+            } */
 		
+                //loadApartData(level, swLat, swLng, neLat, neLng);
 		});
 		
 	});
@@ -343,80 +383,139 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
 //필터링 아파트 데이터를 호출하는 함수
+function loadFilteredData(level,swLat,swLng,neLat,neLng,activeFilter){
 
+	var url='';
+	if(activeFilter=='가격'){
+		url='/filter-price';
+		console.log('가격 필터');
+	}else if(activeFilter='평형'){
+		url='/filter-area';
+		console.log('평형 ');
+	}else if(activeFilter='신고가'){
+		url='/filter-highesttrade';
+		console.log('신고가 ');
+	}else if(activeFilter='하락거래'){
+		url='/filter-lowertrade';
+		console.log('하락거래');
+	}
+	
+	//아파트 필터링 된 데이터를 로드하는 함수
+	fetch(url+'?activeFilter='+activeFilter+'&level='+level + "&swLat=" + swLat + "&swLng=" + swLng + "&neLat=" + neLat + "&neLng=" + neLng)
+	.then(res => res.json())
+    .then(data => {
+        console.log('서버에서 받아온 데이터:', data);
+        addMarkerAndInfowindow(data);
+     	
+    });
+	
+}
 
+//기존 마커와 인포윈도우를 제거하고 json데이터를 받아 새로운 마커와 인포윈도우를 생성하는 함수 
+function addMarkerAndInfowindow(data){
+	// 기존 마커 제거
+    markers.forEach(m => m.setMap(null));
+    markers = [];
+
+    //기존 인포윈도우 제거
+    infoWindows.forEach(iw => iw.close());
+    infoWindows = [];
+
+    data.forEach(function(item) {
+        console.log('아이템 정보:', item);
+        
+        // ✅ 좌표값 검증 - 유효한 좌표가 있는 경우만 마커 생성
+        if (!item.latitude || !item.longitude || 
+            item.latitude === 0 || item.longitude === 0 ||
+            isNaN(item.latitude) || isNaN(item.longitude) ||
+            // 서울시청 좌표 (37.5665, 126.9780) 근처 값들 제외
+            (Math.abs(item.latitude - 37.5665) < 0.0001 && Math.abs(item.longitude - 126.9780) < 0.0001)) {
+            
+            console.log('유효하지 않은 좌표로 마커 생성 건너뜀:', item.latitude, item.longitude);
+            return; // 이 아이템은 건너뛰고 다음으로
+        }
+        
+        // 값 존재 여부 확인
+        console.log('location:', item.location, 'avgPrice:', item.avgPrice, 'tradeCount:', item.tradeCount);
+
+        // 마커 위치
+        var markerPosition = new kakao.maps.LatLng(item.latitude, item.longitude);
+
+        // 마커 생성
+        var marker = new kakao.maps.Marker({
+            position: markerPosition
+        });
+
+        // 지도에 마커 표시
+        marker.setMap(map);
+        markers.push(marker);
+        
+        // ✅ 가격 포맷팅 개선 - 만원 단위로 반올림
+	    var formattedPrice = '정보없음';
+	    if (item.avgPrice) {
+	        // 만원 단위로 반올림 후 천단위 콤마 적용
+	        var priceInManwon = Math.round(item.avgPrice);
+	        formattedPrice = priceInManwon.toLocaleString() + '만원';
+	    }
+	    
+	    
+	    //
+	    var location=null;
+	    if(item.danji != null){
+			location=item.danji;
+	    }else{	
+			location=item.location;
+	    }
+
+     	// 강제 스타일 적용한 인포윈도우
+       // 템플릿 리터럴 대신 문자열 연결 사용
+		var iwContent = '<div style="padding:10px; font-size:14px; background:white; color:black; border:1px solid #ccc;">' +
+		    '<b style="color:#333;">' + (location || '위치정보없음') + '</b><br>' +
+		    '<span>평균가격: ' + (formattedPrice || '정보없음') + '</span><br>' +
+		    '<span>거래횟수: ' + (item.tradeCount || 0) + '</span>' +
+		    '</div>';
+
+        console.log('생성된 인포윈도우 HTML:', iwContent);
+        
+        var infowindow = new kakao.maps.InfoWindow({
+            content: iwContent,
+            removable: true
+        });
+
+        infoWindows.push(infowindow);
+
+        // 마커 클릭 이벤트 - 클로저 문제 해결
+        (function(marker, infowindow, itemData) {
+            kakao.maps.event.addListener(marker, 'click', function() {
+                // 모든 인포윈도우 닫기
+                infoWindows.forEach(function(iw) {
+                    iw.close();
+                });
+
+                console.log('인포윈도우 열기 시도 - 데이터:', itemData);
+                infowindow.open(map, marker);
+                openSidePanel(itemData);
+            });
+        })(marker, infowindow, item);
+    });
+	
+}
+
+//아파트 데이터를 로드하는 함수
 //아파트 데이터를 로드하는 함수
 function loadApartData(level, swLat, swLng, neLat, neLng) {
     fetch('/zoom?level=' + level + "&swLat=" + swLat + "&swLng=" + swLng + "&neLat=" + neLat + "&neLng=" + neLng)
-        .then(res => res.json())
-        .then(data => {
-            console.log('서버에서 받아온 데이터:', data);
-            
-            // 기존 마커 제거
-            markers.forEach(m => m.setMap(null));
-            markers = [];
-            
-            //기존 인포윈도우 제거
-       		infoWindows.forEach(iw => iw.close());
-   			infoWindows = [];
-         	
-            data.forEach(function(item) {
-                var latitude = item.latitude;
-                var longitude = item.longitude;
-                var location = item.location;
-                var avgPrice = item.avgPrice;
-                var tradeCount = item.tradeCount;
-                var danji = item.danji;
-                var apartId = item.apartId;
-                
-                console.log('아이템 정보:', item);
+    .then(res => res.json())
+    .then(data => {
+        console.log('서버에서 받아온 데이터:', data);
 
-                // 마커 위치
-                var markerPosition = new kakao.maps.LatLng(latitude, longitude); 
-
-                // 마커 생성
-                var marker = new kakao.maps.Marker({
-                    position: markerPosition
-                });
-
-                // 지도에 마커 표시
-                marker.setMap(map);
-                markers.push(marker);
-            
-                //인포윈도우 설정
-                // 인포윈도우 내용
-                var iwContent = `
-                    <div style="padding:10px; font-size:13px;">
-                        <b>${location}</b><br>
-                        평균가격: ${avgPrice}<br>
-                        거래횟수: ${tradeCount}
-                    </div>`;
-                    
-                var infowindow = new kakao.maps.InfoWindow({
-                    content: iwContent,
-                    removable: true
-                });
-                
-                infoWindows.push(infowindow);
-                
-                // 마커 클릭 이벤트 - 클로저 문제 해결
-                (function(marker, infowindow, itemData) {
-                    kakao.maps.event.addListener(marker, 'click', function() {
-                        // 모든 인포윈도우 닫기
-                        infoWindows.forEach(function(iw) {
-                            iw.close();
-                        });
-                        
-                        infowindow.open(map, marker);
-                        openSidePanel(itemData);
-                    });
-                })(marker, infowindow, item);
-            });
-          
-        })
-        .catch(error => {
-            console.error('데이터 로딩 중 오류 발생:', error);
-        });
+        //
+        addMarkerAndInfowindow(data);
+        
+    })
+    .catch(error => {
+        console.error('데이터 로딩 중 오류 발생:', error);
+    });
 }
 
 //side-panel
@@ -427,10 +526,19 @@ function openSidePanel(item) {
         document.getElementById('panel-title').innerText = item.danji;
         document.getElementById('panel-price').innerText = '평균가격: ' + item.avgPrice;
         document.getElementById('panel-tradeCount').innerText = '거래횟수: ' + item.tradeCount;
+       
+     	// 버튼 텍스트와 클릭 이벤트 설정
+        const panelButton = document.getElementById('panel-button');
+        panelButton.innerText = '상세 정보 보기';
         
-        // 차트와 거래내역 영역 표시
+        // 기존 이벤트 리스너 제거 후 새로운 리스너 추가
+        panelButton.onclick = function() {
+            goToDetailPage(item.apartId);
+        };
+        
+       // 차트와 거래내역 영역 표시
         document.getElementById('price-chart-container').style.display = 'block';
-        document.getElementById('trade-list-container').style.display = 'block';
+        document.getElementById('trade-list-container').style.display = 'block'; 
         
         //가격 그래프와 시세 내역 가져오고 출력 
         if(item.apartId!=null) {
@@ -456,106 +564,166 @@ function openSidePanel(item) {
     map.setCenter(new kakao.maps.LatLng(item.latitude, item.longitude));
 }
 
+//아파트 상세 페이지로 이동하는 함수
+function goToDetailPage(apartId) {
+    if (!apartId) {
+        alert('아파트 정보가 없습니다.');
+        return;
+    }
+    
+    console.log('상세 페이지로 이동 - apartId:', apartId);
+    
+    // apart_detail 페이지로 이동 (apartId를 파라미터로 전달)
+    window.location.href = '/apart_detail?apartId=' + apartId;
+
+}
+
 // 닫기 버튼
 document.getElementById('close-panel').addEventListener('click', function() {
     document.getElementById('side-panel').classList.remove('active');
 });
 
+
 //아파트 거래내역 리스트를 가져온다.
 function getApartTrade(apartId){
-	console.log('getApartTrade 호출 - apartId:', apartId);
-	// 거래내역 데이터 AJAX 요청
-	fetch('/trade-list?apartId=' + apartId)
-	    .then(response => response.json())
-	    .then(tradeData => { 
-	        console.log('거래내역 데이터:', tradeData);
-	        document.getElementById('div-container').innerHTML = `<p>거래아이디: ${tradeData[0].apartId}</p>`;
-	        // 거래내역 목록 표시
-	        displayTradeTable(tradeData);
-	    })
-	    .catch(error => {
-	        console.error('거래내역 로드 실패:', error);
-	        document.getElementById('trade-list').innerHTML = '<p>거래내역을 불러올 수 없습니다.</p>';
-	    });
+    console.log('getApartTrade 호출 - apartId:', apartId);
+    // 거래내역 데이터 AJAX 요청
+    fetch('/trade-list?apartId=' + apartId)
+    .then(response => response.json())
+    .then(tradeData => {
+        console.log('거래내역 데이터:', tradeData);
+
+        const container = document.getElementById('trade-list');
+        container.innerHTML = ""; // 초기화
+
+        tradeData.forEach(function(item){
+            var apartId = item.apartId;
+            var sgg = item.sgg;
+            var danji = item.danji;
+            var bunji = item.bunji;
+            var bonbun = item.bonbun;
+            var bubun = item.bubun;
+            var buildYear = item.buildYear;
+            var roadName = item.roadName;
+            var area = item.area;
+            var contractYm = item.contractYm;
+            var contractDay = item.contractDay;
+            var price = item.price;
+            var dong = item.dong;
+            var floor = item.floor;
+            var buyer = item.buyer;
+            var seller = item.seller;
+            var cancelReason = item.cancelReason;
+            var dealType = item.dealType;
+            var realtor = item.realtorLoc;
+            var regDate = item.regDate;
+
+            console.log('콘솔:', apartId);
+            console.log('콘솔:', sgg);
+            console.log('콘솔:', danji);
+            console.log('콘솔:', price);
+            console.log('취소날짜:',cancelReason);
+
+            const tradeDiv = document.createElement("div");
+            tradeDiv.classList.add("trade-list");
+
+            // ✅ 템플릿 리터럴을 문자열 연결로 변경
+            tradeDiv.innerHTML = 
+                '<p>아파트아이디: ' + (apartId || '정보없음') + '</p>' +
+                '<p>단지: ' + (danji || '정보없음') + '</p>' +
+                '<p>계약일: ' + (contractYm || '') + '-' + (contractDay || '') + '</p>' +
+                '<p>가격: ' + (price || '정보없음') + ' 만원</p>' +
+                '<p>취소날짜: '+ (cancelReason || '정보없음' ) + '</p>' +
+                '<hr/>';
+
+            container.appendChild(tradeDiv);
+            console.log('추가 후 container.innerHTML:', container.innerHTML);
+        });
+
+        // 거래내역 목록 표시
+        displayTradeTable(tradeData);
+    })
+    .catch(error => {
+        console.error('거래내역 로드 실패:', error);
+        document.getElementById('trade-list').innerHTML = '<p>거래내역을 불러올 수 없습니다.</p>';
+    });
 }
 
-//거래내역을 표로 표시하는 함수
+//거래내역을 표로 표시하는 함수 - 가독성 개선
 function displayTradeTable(tradeData) {
     const container = document.getElementById('trade-list');
-    /* document.getElementById('div-container').innerHTML="<p>거래내역 목록 표시</p>" */
-    /* document.getElementById('trade-list-container').innerHTML="<p>거래내역 목록 표시</p>" */
+    
     if (!tradeData || tradeData.length === 0) {
         container.innerHTML = '<p style="text-align: center; color: #999;">거래내역이 없습니다.</p>';
         return;
     }
     
-    // 테이블 HTML 생성
-    let tableHtml = `
-        <table id="trade-table">
-            <thead>
-                <tr>
-                    <th>거래일</th> 
-                    <th>가격(만원)</th> 
-                    <th>면적(㎡)</th> 
-                    <th>층수</th>
-                </tr>
-            </thead>
-            <tbody>
-    `;
-    
-    
+    // 테이블 HTML 생성 - 스타일링 추가
+    let tableHtml = '<table id="trade-table" style="width: 100%; border-collapse: collapse; font-size: 14px;">' +
+        '<thead>' +
+        '<tr style="background-color: #f5f5f5;">' +
+        '<th style="padding: 12px 8px; border: 1px solid #ddd; text-align: center; font-weight: bold;">거래일</th>' +
+        '<th style="padding: 12px 8px; border: 1px solid #ddd; text-align: center; font-weight: bold;">가격(만원)</th>' +
+        '<th style="padding: 12px 8px; border: 1px solid #ddd; text-align: center; font-weight: bold;">면적(㎡)</th>' +
+        '<th style="padding: 12px 8px; border: 1px solid #ddd; text-align: center; font-weight: bold;">층수</th>' +
+        '<th style="padding: 12px 8px; border: 1px solid #ddd; text-align: center; font-weight: bold;">취소날짜</th>' +
+        '</tr>' +
+        '</thead>' +
+        '<tbody>';
+
     // 거래내역 데이터를 최신순으로 정렬
     const sortedTrades = tradeData.sort((a, b) => {
-		//
-		
-    	
-        // contractYm과 contractDay를 조합하여 날짜 비교
         const dateA = new Date(a.contractYm + '-01');
         dateA.setDate(a.contractDay || 1);
         const dateB = new Date(b.contractYm + '-01');
         dateB.setDate(b.contractDay || 1);
-        return dateB - dateA; // 최신순 정렬
+        return dateB - dateA;
     });
-    
+
     // 각 거래내역을 테이블 행으로 추가
-    sortedTrades.forEach(trade => {
+    sortedTrades.forEach((trade, index) => {
         // 날짜 포맷팅
         let formattedDate = '정보없음';
         if (trade.contractYm && trade.contractDay) {
             const year = trade.contractYm.substring(0, 4);
             const month = trade.contractYm.substring(4, 6);
             const day = String(trade.contractDay).padStart(2, '0');
-            formattedDate = `${year}.${month}.${day}`;
+            formattedDate = year + '.' + month + '.' + day;
         }
-        
+
         // 가격 포맷팅 (천단위 콤마)
         const formattedPrice = (trade.price || 0).toLocaleString();
-        
+
         // 면적 포맷팅
         const formattedArea = trade.area ? parseFloat(trade.area).toFixed(1) : '0.0';
-        
+
         // 층수
         const floor = trade.floor || '정보없음';
         
-        tableHtml += `
-            <tr>
-        
-        		<td>${trade.area}</td>
-                <td class="date-cell">${formattedDate}</td>
-                <td class="price-cell">${formattedPrice}</td>
-                <td>${formattedArea}</td>
-                <td>${floor}</td>
-            </tr>
-        `;
+        //
+        const cancelReason= trade.cancelReason || '정보없음';
+
+        // 행 배경색 번갈아가며 적용
+        const rowBgColor = index % 2 === 0 ? '#ffffff' : '#f9f9f9';
+
+        // 테이블 행 추가 - 스타일링 개선
+        tableHtml += '<tr style="background-color: ' + rowBgColor + ';">' +
+            '<td style="padding: 10px 8px; border: 1px solid #ddd; text-align: center;">' + formattedDate + '</td>' +
+            '<td style="padding: 10px 8px; border: 1px solid #ddd; text-align: right; color: #007bff; font-weight: bold;">' + formattedPrice + '</td>' +
+            '<td style="padding: 10px 8px; border: 1px solid #ddd; text-align: center;">' + formattedArea + '</td>' +
+            '<td style="padding: 10px 8px; border: 1px solid #ddd; text-align: center;">' + floor + '</td>' +
+            '<td style="padding: 10px 8px; border: 1px solid #ddd; text-align: center;">' + cancelReason + '</td>' +
+            '</tr>';
     });
-    
-    tableHtml += `
-            </tbody>
-        </table>
-    `;
-    
+
+    // 테이블 닫기
+    tableHtml += '</tbody></table>';
+
     container.innerHTML = tableHtml;
-} 
+}
+
+
+//버튼 하위 토글
 
 </script>
 
