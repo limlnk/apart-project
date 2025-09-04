@@ -136,6 +136,43 @@
     background: #dcdcdc;
   }
 
+/*  */
+
+ #button-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100px;
+  }
+
+  #button-container > button {
+    padding: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  #button-container div {
+    margin-left: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  #button-container div button {
+    background: #f0f0f0;
+    border: 1px solid #ccc;
+    padding: 5px;
+    cursor: pointer;
+  }
+
+  #button-container div button:hover {
+    background: #dcdcdc;
+  }
+
 </style>
 
 <body>
@@ -171,17 +208,25 @@
 
 <!-- 좌측 버튼 -->
 <div id="button-container">
+  <!-- 가격 -->
   <button id="price-btn">가격</button>
   <div id="price-options" class="hidden">
-    <button data-range="0-10000">1억 미만</button>
-    <button data-range="10000-50000">1억 ~ 5억</button>
-    <button data-range="50000-100000">5억 ~ 10억</button>
-    <button data-range="100000+">10억 이상</button>
+    <button id="pbtn1" data-range="0-10000">1억 미만</button>
+    <button id="pbtn2" data-range="10000-50000">1억 ~ 5억</button>
+    <button id="pbtn3" data-range="50000-100000">5억 ~ 10억</button>
+    <button id="pbtn4" data-range="100000+">10억 이상</button>
   </div>
 
-  <button>평형</button>
-  <button>신고가</button>
-  <button>하락거래</button>
+  <!-- 평형 -->
+  <button id="area-btn">평형</button>
+  <div id="area-options" class="hidden">
+    <button id="abtn1" data-range="0-20">20평 미만</button>
+    <button id="abtn2" data-range="20-30">20평 이상 ~ 30평 미만</button>
+    <button id="abtn3" data-range="30-40">30평 이상 ~ 40평 미만</button>
+    <button id="abtn4" data-range="40-200">40평 이상</button>
+  </div>
+  <button id="high-btn" n>신고가</button>
+  <button id="drop-btn">하락거래</button>
 </div>
 
 <!-- 지도 영역 -->
@@ -367,7 +412,11 @@ document.addEventListener('DOMContentLoaded',function(){
             
 
             
-            
+            if(activeFilter){
+            	loadFilteredData(level,swLat,swLng,neLat,neLng,activeFilter)
+            }else{
+				
+            }
             // 필터에 따라 다른 함수 호출
             /* if (activeFilter) {
 				
@@ -386,28 +435,28 @@ document.addEventListener('DOMContentLoaded',function(){
 function loadFilteredData(level,swLat,swLng,neLat,neLng,activeFilter){
 
 	var url='';
-	if(activeFilter=='가격'){
-		url='/filter-price';
+	if(activeFilter=='1억 미만' || activeFilter== '1억 ~ 5억' || activeFilter== '5억 ~ 10억' || activeFilter== '10억 이상'){
+		url='/filter?activeFilter='+activeFilter;
 		console.log('가격 필터');
-	}else if(activeFilter='평형'){
-		url='/filter-area';
+	}else if(activeFilter=='20평 미만' || activeFilter=='20평 이상 ~ 30평 미만' || activeFilter=='30평 이상 ~ 40평 미만' || activeFilter=='40평 이상'){
+		url='/filter?activeFilter='+activeFilter;
 		console.log('평형 ');
-	}else if(activeFilter='신고가'){
-		url='/filter-highesttrade';
+	}else if(activeFilter=='신고가'){
+		url='/filter?activeFilter='+activeFilter;
 		console.log('신고가 ');
-	}else if(activeFilter='하락거래'){
-		url='/filter-lowertrade';
+	}else if(activeFilter=='하락거래'){
+		url='/filter?activeFilter='+activeFilter;
 		console.log('하락거래');
 	}
 	
 	//아파트 필터링 된 데이터를 로드하는 함수
-	fetch(url+'?activeFilter='+activeFilter+'&level='+level + "&swLat=" + swLat + "&swLng=" + swLng + "&neLat=" + neLat + "&neLng=" + neLng)
+	fetch(url+'&level='+level + "&swLat=" + swLat + "&swLng=" + swLng + "&neLat=" + neLat + "&neLng=" + neLng)
 	.then(res => res.json())
     .then(data => {
         console.log('서버에서 받아온 데이터:', data);
         addMarkerAndInfowindow(data);
      	
-    });
+    }); 
 	
 }
 
