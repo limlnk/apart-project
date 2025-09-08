@@ -155,21 +155,89 @@ public class MapController {
 		int Level = Integer.parseInt(level);
 
 		System.out.println(activeFilter);
+		System.out.println("줌 레벨:"+Level);
 
 		// result
 		ArrayList<ApartFlatDto> result = null;
 
 		// 신고가 거래내역을 조회
-		try {
+		/*
+		 * try {
+		 * 
+		 * result = apartIDao.apart_filter_highest(swLat, swLng, neLat, neLng);
+		 * 
+		 * } catch (Exception e) { e.printStackTrace(); }
+		 */
 
-			result = apartIDao.apart_filter_highest(swLat, swLng, neLat, neLng);
-
-		} catch (Exception e) {
-			e.printStackTrace();
+		
+		Long activeFilterPriceStart=Long.valueOf(-1);
+		Long activeFilterPriceEnd=Long.valueOf(0);
+		if(activeFilter.equals("1억 미만")) {
+			//가격이 1억미만검색
+			activeFilterPriceStart=Long.valueOf(0);
+			activeFilterPriceEnd=Long.valueOf(10000);
+		}else if(activeFilter.equals("1억 ~ 5억")) {
+			activeFilterPriceStart=Long.valueOf(10000);
+			activeFilterPriceEnd=Long.valueOf(50000);
+		}else if(activeFilter.equals("5억 ~ 10억")) {
+			activeFilterPriceStart=Long.valueOf(50000);
+			activeFilterPriceEnd=Long.valueOf(100000);
+		}else if(activeFilter.equals("10억 이상")) {
+			activeFilterPriceStart=Long.valueOf(100000);
+			activeFilterPriceEnd=Long.valueOf("1000000000000");
 		}
-
+		
+		
+		int activeFilterAreaStart=-1;
+		int activeFilterAreaEnd=0;
+		
+		if(activeFilter.equals("20평 미만")) {
+			activeFilterAreaStart=0;
+			activeFilterAreaEnd=20;
+		}else if(activeFilter.equals("20평 ~ 30평")) {
+			activeFilterAreaStart=20;
+			activeFilterAreaEnd=30;
+		}else if(activeFilter.equals("30평 ~ 40평")) {
+			activeFilterAreaStart=30;
+			activeFilterAreaEnd=40;
+		}else if(activeFilter.equals("40평 이상")) {
+			activeFilterAreaStart=40;
+			activeFilterAreaEnd=5000;
+		}
+		
+		if(activeFilterPriceStart!=-1) {
+			result=apartIDao.apart_filter_price(Level,activeFilterPriceStart,activeFilterPriceEnd,swLat,swLng,neLat,neLng);	
+		}else if(activeFilterAreaStart!=-1) {
+			result=apartIDao.apart_filter_Area(Level,activeFilterAreaStart,activeFilterAreaEnd,swLat,swLng,neLat,neLng);
+		}else if(activeFilter.equals("신고가")) {
+			result=apartIDao.apart_filter_price_highest(swLat,swLng,neLat,neLng);
+		}else if(activeFilter.equals("하락거래")) {
+			result=apartIDao.apart_filter_price_down(swLat,swLng,neLat,neLng);
+		}
+		
+		// 결과 확인
+	    System.out.println("=== 결과 확인 ===");
+	    if(result != null && !result.isEmpty()) {
+	        System.out.println("조회된 데이터 수: " + result.size());
+	        System.out.println("첫 번째 데이터 평균가격: " + result.get(0).getAvgPrice());
+	        for(int i = 0; i < Math.min(3, result.size()); i++) {
+	            System.out.println((i+1) + "번째: " + result.get(i).getLocation() + " - " + result.get(i).getAvgPrice());
+	        }
+	    } else {
+	        System.out.println("조회된 데이터가 없습니다.");
+	        return new ArrayList<>();
+	    }
+		
+		System.out.println("Price Start: " + activeFilterPriceStart);
+		System.out.println("Price End: " + activeFilterPriceEnd);
+		System.out.println("좌표 - SW: " + swLat + ", " + swLng);
+		System.out.println("좌표 - NE: " + neLat + ", " + neLng);
+		
 		return result;
 	}
+	
+	//필터를 받아서 해당 필터로 분기 검색 , activeFilter,level, 가격 
+	
 
 	/*
 	 * //필터를 받아서 해당 필터로 분기 public void filteractiveFilter(int Level, String

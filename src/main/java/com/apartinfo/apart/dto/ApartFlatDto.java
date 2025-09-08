@@ -61,5 +61,12 @@ public class ApartFlatDto {
     //차트 
     String areaRange;
     String priceRange;
+    
+    //줌레벨
+    int level;
+    
+    //가격대 검색
+    Long activeFilterPriceStart;
+    Long activeFilterPriceEnd;
 
 }

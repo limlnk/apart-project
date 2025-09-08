@@ -65,6 +65,21 @@ public interface ApartIDao {
 
 	//가격대별 거래량 검색 리스트
 	public ArrayList<ApartFlatDto> apart_trade_list();
+
+	//
+	public ArrayList<ApartFlatDto> apart_filter_price(int level, Long activeFilterPriceStart, Long activeFilterPriceEnd,
+			String swLat, String swLng, String neLat, String neLng);
+
+	//
+	public ArrayList<ApartFlatDto> apart_filter_Area(int level, int activeFilterAreaStart, int activeFilterAreaEnd,
+			String swLat, String swLng, String neLat, String neLng);
+
+	//
+	public ArrayList<ApartFlatDto> apart_filter_price_highest(String swLat, String swLng, String neLat,
+			String neLng);
+
+	//
+	public ArrayList<ApartFlatDto> apart_filter_price_down(String swLat, String swLng, String neLat, String neLng);
 	
 	
 	

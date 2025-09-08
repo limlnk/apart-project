@@ -225,7 +225,7 @@
     <button id="abtn3" data-range="30-40">30평 이상 ~ 40평 미만</button>
     <button id="abtn4" data-range="40-200">40평 이상</button>
   </div>
-  <button id="high-btn" n>신고가</button>
+  <button id="high-btn">신고가</button>
   <button id="drop-btn">하락거래</button>
 </div>
 
@@ -411,11 +411,11 @@ document.addEventListener('DOMContentLoaded',function(){
             var neLng = ne.getLng();
             
 
-            
+          
             if(activeFilter){
-            	loadFilteredData(level,swLat,swLng,neLat,neLng,activeFilter)
+            	loadFilteredData(level,swLat,swLng,neLat,neLng,activeFilter);
             }else{
-				
+				loadApartData(level, swLat, swLng, neLat, neLng);
             }
             // 필터에 따라 다른 함수 호출
             /* if (activeFilter) {
@@ -436,16 +436,16 @@ function loadFilteredData(level,swLat,swLng,neLat,neLng,activeFilter){
 
 	var url='';
 	if(activeFilter=='1억 미만' || activeFilter== '1억 ~ 5억' || activeFilter== '5억 ~ 10억' || activeFilter== '10억 이상'){
-		url='/filter?activeFilter='+activeFilter;
+		url='/filter?activeFilter='+activeFilter+"&level="+level+"&swLat="+swLat+"&swLng="+swLng+"&neLat="+neLat+"&neLng="+neLng;
 		console.log('가격 필터');
 	}else if(activeFilter=='20평 미만' || activeFilter=='20평 이상 ~ 30평 미만' || activeFilter=='30평 이상 ~ 40평 미만' || activeFilter=='40평 이상'){
-		url='/filter?activeFilter='+activeFilter;
+		url='/filter?activeFilter='+activeFilter+"&level="+level+"&swLat="+swLat+"&swLng="+swLng+"&neLat="+neLat+"&neLng="+neLng;
 		console.log('평형 ');
 	}else if(activeFilter=='신고가'){
-		url='/filter?activeFilter='+activeFilter;
+		url='/filter?activeFilter='+activeFilter+"&level="+level+"&swLat="+swLat+"&swLng="+swLng+"&neLat="+neLat+"&neLng="+neLng;
 		console.log('신고가 ');
 	}else if(activeFilter=='하락거래'){
-		url='/filter?activeFilter='+activeFilter;
+		url='/filter?activeFilter='+activeFilter+"&level="+level+"&swLat="+swLat+"&swLng="+swLng+"&neLat="+neLat+"&neLng="+neLng;
 		console.log('하락거래');
 	}
 	

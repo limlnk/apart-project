@@ -58,7 +58,9 @@ public class ApartMapService implements ApartServiceInter {
 		ArrayList<ApartFlatDto> apartFlatDtos = apartIDao.apart_list_with_avg_price();
 
 		model.addAttribute("apartFlatDtos", apartFlatDtos);
-
+		
+		
+		
 		/// 08-28
 
 		/*
