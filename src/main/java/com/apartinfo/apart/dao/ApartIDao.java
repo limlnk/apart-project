@@ -51,7 +51,22 @@ public interface ApartIDao {
 	public ArrayList<ApartFlatDto> apart_list_with_location(@Param("swLat") String swLat,@Param("swLng") String swLng,@Param("neLat") String neLat,@Param("neLng") String neLng);
 
 	//아파트 중 신고가를 갱신한 아파트를 검색
-	public ArrayList<ApartFlatDto> apart_filter_highest();
+	public ArrayList<ApartFlatDto> apart_filter_highest(@Param("swLat") String swLat,@Param("swLng") String swLng,@Param("neLat") String neLat,
+			@Param("neLng") String neLng);
+
+	//지역별 아파트를 검색 리스트
+	public ArrayList<ApartFlatDto> apart_region_list();
+
+	//평형별 아파트 검색 리스트
+	public ArrayList<ApartFlatDto> apart_area_list();
+
+	//건축년도별 아파트 검색 리스트
+	public ArrayList<ApartFlatDto> apart_build_year_list();
+
+	//가격대별 거래량 검색 리스트
+	public ArrayList<ApartFlatDto> apart_trade_list();
+	
+	
 	
 	
 }

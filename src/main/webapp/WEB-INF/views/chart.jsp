@@ -31,7 +31,7 @@
 	<div class="col-md-6 mb-4">
 		<div class="card">
 			<div class="card-header">
-				<h5>평형별 평균 가격 차트</h5>
+				<h5>m^2(제곱미터)별 평균 가격 차트</h5>
 			</div>
 			<div class="card-body">
 				<canvas id="myChart2" width="400" height="400"></canvas>				
@@ -145,7 +145,7 @@ const myChart2=new Chart(ctx2,{
 	data:{
 		labels: areaRange,
 		datasets:[{
-			label: '면적별 평균 가격 차트',
+			label: 'm^2(제곱미터)별 평균 가격 차트',
 			data:areaAvgPrices,
 			backgroundColor:[
 				'rgba(255,199,132,1.0)',

@@ -80,8 +80,9 @@ public class apartController {
 	}
 	
 	@RequestMapping("/chart")
-	public String chart(Model model) {
+	public String chart(HttpServletRequest request,Model model) {
 		
+		model.addAttribute("request",request);
 		apartServiceInter=new ApartChartService(apartIDao);
 		apartServiceInter.execute(model);
 		
@@ -89,8 +90,9 @@ public class apartController {
 	}
 	
 	@RequestMapping("/graph")
-	public String graph(Model model) {
+	public String graph(HttpServletRequest request,Model model) {
 		
+		model.addAttribute("request",request);
 		apartServiceInter=new ApartGraphService(apartIDao);
 		apartServiceInter.execute(model);
 		

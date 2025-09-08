@@ -16,6 +16,15 @@ public class ApartGraphService implements ApartServiceInter{
 	public void execute(Model model) {
 		// TODO Auto-generated method stub
 		System.out.println("ApartGraphService()");
+		
+		
+		//
+		try {
+			
+		}catch(Exception e) {
+			
+		}
+		
 	}
 	
 
