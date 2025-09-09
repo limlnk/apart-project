@@ -45,6 +45,7 @@ public class ApartChartService implements ApartServiceInter{
 		//층수별 아파트 가격 차트
 		//ArrayList<ApartFlatDto> apartFloorDtos=apartIDao.apart_floor_list();
 		
+		
 		try {
 			ObjectMapper mapper=new ObjectMapper();
 			String apartRegionJson =mapper.writeValueAsString(apartRegionDtos);
@@ -60,8 +61,6 @@ public class ApartChartService implements ApartServiceInter{
 			model.addAttribute("apartRegionJson",apartRegionJson);
 			model.addAttribute("apartAreaJson",apartAreaJson);
 			model.addAttribute("apartTradeJson",apartTradeJson);
-			
-			
 			//model.addAttribute("apartRegionJson",apartRegionJson);
 			//model.addAttribute("apartFloorDtos",apartFloorDtos);
 			

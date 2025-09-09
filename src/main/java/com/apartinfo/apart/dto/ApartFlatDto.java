@@ -68,5 +68,12 @@ public class ApartFlatDto {
     //가격대 검색
     Long activeFilterPriceStart;
     Long activeFilterPriceEnd;
+    
+    //평형별 검색
+    int activeFilterAreaStart;
+    int activeFilterAreaEnd;
 
+    //
+    int pyeongPrice;
+    
 }

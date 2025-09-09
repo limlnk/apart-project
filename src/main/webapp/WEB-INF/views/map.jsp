@@ -220,10 +220,11 @@
   <!-- 평형 -->
   <button id="area-btn">평형</button>
   <div id="area-options" class="hidden">
-    <button id="abtn1" data-range="0-20">20평 미만</button>
-    <button id="abtn2" data-range="20-30">20평 이상 ~ 30평 미만</button>
-    <button id="abtn3" data-range="30-40">30평 이상 ~ 40평 미만</button>
-    <button id="abtn4" data-range="40-200">40평 이상</button>
+  	<button id="abtn1" data-range="0-10">10평 미만</button>
+  	<button id="abtn2" data-range="10-20">10평 ~ 20평</button>
+  	<button id="abtn3" data-range="20-30">20평 ~ 30평</button>
+  	<button id="abtn4" data-range="30-40">30평 ~ 40평</button>
+  	<button id="abtn5" data-range="40-">40평 이상</button>
   </div>
   <button id="high-btn">신고가</button>
   <button id="drop-btn">하락거래</button>
@@ -335,12 +336,12 @@ kakao.maps.event.addListener(map, 'zoom_changed', function() {
     }
     console.log("현재 줌 레벨:", level);
     
-    /* if(activeFilter){
-		loadFilteredDate(level, swLat, swLng,neLat,neLng,activeFilter);
+     if(activeFilter){
+		loadFilteredData(level, swLat, swLng,neLat,neLng,activeFilter);
     }else{
-    } */
-    
 	    loadApartData(level,swLat,swLng,neLat,neLng);	
+    }     
+     
 });
 
 //아파트 데이터를 전달하는 함수 ()
@@ -362,11 +363,11 @@ kakao.maps.event.addListener(map, 'dragend', function() {
     console.log("현재 줌 레벨:", level);
     
     //만약 버튼이 활성화되어 있으면 데이터 검색을 다시
-    /* if(activeFilter){
+    if(activeFilter){
 		loadFilteredData(level, swLat, swLng,neLat,neLng,activeFilter);
     }else{
-    } */
 	    loadApartData(level,swLat,swLng,neLat,neLng);
+    } 
     
 });
 
@@ -433,12 +434,12 @@ document.addEventListener('DOMContentLoaded',function(){
 
 //필터링 아파트 데이터를 호출하는 함수
 function loadFilteredData(level,swLat,swLng,neLat,neLng,activeFilter){
-
+	
 	var url='';
 	if(activeFilter=='1억 미만' || activeFilter== '1억 ~ 5억' || activeFilter== '5억 ~ 10억' || activeFilter== '10억 이상'){
 		url='/filter?activeFilter='+activeFilter+"&level="+level+"&swLat="+swLat+"&swLng="+swLng+"&neLat="+neLat+"&neLng="+neLng;
 		console.log('가격 필터');
-	}else if(activeFilter=='20평 미만' || activeFilter=='20평 이상 ~ 30평 미만' || activeFilter=='30평 이상 ~ 40평 미만' || activeFilter=='40평 이상'){
+	}else if(activeFilter=='10평 미만' || activeFilter=='10평 ~ 20평' || activeFilter=='20평 ~ 30평' || activeFilter=='30평 ~ 40평' || activeFilter=='40평 이상'){
 		url='/filter?activeFilter='+activeFilter+"&level="+level+"&swLat="+swLat+"&swLng="+swLng+"&neLat="+neLat+"&neLng="+neLng;
 		console.log('평형 ');
 	}else if(activeFilter=='신고가'){

@@ -322,15 +322,17 @@
 	<select id="apart_area_list" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 		select 	
 		case
-	        when area &lt; 30 then'10-30'
-	        when area &gt;=30 and area &lt; 40 then '30-40'
-	        when area &gt;=40 and area &lt; 50 then '40-50'
-	        when area &gt;=50 and area &lt; 60 then '50-60'
-	        when area &gt;=60 and area &lt; 70 then '60-70'
-	        when area &gt;=70 and area &lt; 80 then '70-80'
-	        when area &gt;=80 and area &lt; 90 then '80-90'
-	        when area &gt;=90 and area &lt; 100 then '90-100'
-	        when area &gt;=100 then '100-'
+			when area &lt;=33 then '0-10'
+			when area &gt;33 and area &lt;=66 then '10-20'
+			when area &gt;66 and area &lt;=99 then '20-30'
+			when area &gt;99 and area &lt;=132 then '30-40'
+			when area &gt;132 and area &lt;=165 then '40-50'
+			when area &gt;165 and area &lt;=198 then '50-60'
+			when area &gt;198 and area &lt;=231 then '60-70'
+			when area &gt;231 and area &lt;=264 then '70-80'
+			when area &gt;264 and area &lt;=297 then '80-90'
+			when area &gt;297 and area &lt;=330 then '90-100'
+			when area &gt;330 then '100-'
 	        end as areaRange,
 	        count(*) as tradeCount,
 	        round(avg(price),0) AS avgPrice,
@@ -339,19 +341,31 @@
 	        left join apart a on a.apart_id=ao.apart_id
 	        group by 
 	   		case 
-	        when area &lt; 30 then '10-30'
-	        when area &gt;=30 and area &lt; 40 then '30-40'
-			when area &gt;=40 and area &lt; 50 then '40-50'
-	        when area &gt;=50 and area &lt; 60 then '50-60'
-	        when area &gt;=60 and area &lt; 70 then '60-70'
-			when area &gt;=70 and area &lt; 80 then '70-80'
-	        when area &gt;=80 and area &lt; 90 then '80-90'
-	        when area &gt;=90 and area &lt; 100 then '90-100'
-	        when area &gt;=100 then '100-'
+	        when area &lt;=33 then '0-10'
+			when area &gt;33 and area &lt;=66 then '10-20'
+			when area &gt;66 and area &lt;=99 then '20-30'
+			when area &gt;99 and area &lt;=132 then '30-40'
+			when area &gt;132 and area &lt;=165 then '40-50'
+			when area &gt;165 and area &lt;=198 then '50-60'
+			when area &gt;198 and area &lt;=231 then '60-70'
+			when area &gt;231 and area &lt;=264 then '70-80'
+			when area &gt;264 and area &lt;=297 then '80-90'
+			when area &gt;297 and area &lt;=330 then '90-100'
+			when area &gt;330 then '100-'
 	        end
 	        order by min(area);
 	</select>
 	
+	
+	<!-- 아파트 아이디로 평형별 단가 조회 리스트 -->
+	<select id="apart_area_price_list" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+		SELECT area, ROUND(AVG(price / area * 3.3)) as pyeongPrice,price
+		FROM apart_order
+		WHERE apart_id = #{apartId}
+		GROUP BY area;
+	</select>
+	
+	<!-- 아파트 가격별 거래량 리스트 -->
 	<select id="apart_trade_list" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 		select 
 		case
@@ -407,87 +421,145 @@
 	</select>
 	
 	
-	
 	<!-- 아파트 가격으로 가격  조회 리스트 -->
-	<select id="apart_filter_price" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
-	    select a.latitude, a.longitude, a.apart_id as apartId, a.danji, round(avg(ao.price)) as avgPrice, count(*) as tradeCount,
-	    case
-	        when ${level}>=10 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 1), ' ', -1)
-	        when 9>=${level} and ${level}>=7 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1)
-	        when 7>=${level} and ${level}>=5 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1)
-	        when ${level} &lt;=4 then a.danji
-	    end as location
-	    from apart a
-	    inner join apart_order ao on a.apart_id=ao.apart_id
-	    WHERE latitude BETWEEN ${swLat} AND ${neLat}
-	    AND longitude BETWEEN ${swLng} AND ${neLng}
-	    AND ao.price BETWEEN ${activeFilterPriceStart} AND ${activeFilterPriceEnd}
-	    group by
-	        case
-	            when ${level}>=10 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 1), ' ', -1)
-	            when 9>=${level} and ${level}>=7 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1)
-	            when 7>=${level} and ${level}>=5 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1)
-	            when ${level} &lt;=4 then a.apart_id
-	        end;
+	<select id="apart_filter_price" parameterType="com.apartinfo.apart.dto.ApartFlatDto" 
+        resultType="com.apartinfo.apart.dto.ApartFlatDto">
+	    SELECT 
+	        <choose>
+	            <when test="level >= 10">
+	                SUBSTRING_INDEX(a.sgg, ' ', 1) AS location,
+	                AVG(a.latitude) as latitude,
+	                AVG(a.longitude) as longitude,
+	            </when>
+	            <when test="level &gt;= 7 and level &lt;= 9">
+	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1) AS location,
+	                AVG(a.latitude) as latitude,
+	                AVG(a.longitude) as longitude,
+	            </when>
+	            <when test="level &gt;= 5 and level &lt;= 7">
+	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1) AS location,
+	                AVG(a.latitude) as latitude,
+	                AVG(a.longitude) as longitude,
+	            </when>
+	            <otherwise>
+	                a.apart_id as apartId,
+	                a.danji,
+	                a.latitude,
+	                a.longitude,
+	            </otherwise>
+	        </choose>
+	        ROUND(AVG(ao.price)) as avgPrice,
+	        COUNT(*) as tradeCount
+	    FROM apart a
+	    INNER JOIN apart_order ao ON a.apart_id = ao.apart_id
+	    WHERE latitude BETWEEN #{swLat} AND #{neLat}
+	      AND longitude BETWEEN #{swLng} AND #{neLng}
+	      AND ao.price &gt;= #{activeFilterPriceStart} 
+	      AND ao.price &lt; #{activeFilterPriceEnd}
+	    <choose>
+	        <when test="level >= 10">
+	            GROUP BY SUBSTRING_INDEX(a.sgg, ' ', 1)
+	        </when>
+	        <when test="level &gt;= 7 and level &lt;= 9">
+	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1)
+	        </when>
+	        <when test="level &gt;= 5 and level &lt;= 7">
+	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1)
+	        </when>
+	        <otherwise>
+	            GROUP BY a.apart_id, a.danji, a.latitude, a.longitude
+	        </otherwise>
+	    </choose>
 	</select>
 		
 	<!-- 아파트 평형으로 평형 조회 리스트 -->
-	<select id="apart_filter_Area" resultType="com.apartinfo.apart.dto.ApartFlatDto">
-		select a.apart_id,a.danji,round(avg(ao.price)) as avgPrice ,ao.area,count(*) as tradeCount,
-			case 
-				when 10>=10 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 1), ' ', -1)
-				when 9>=${Level} and ${Level}>=7 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1)
-		        when 7>=${Level} and ${Level}>=5 then SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1)
-		        end as location
-		from apart a
-		left join apart_order ao on a.apart_id=ao.apart_id
-		WHERE latitude BETWEEN ${swLat} AND ${neLat}
-		AND longitude BETWEEN ${swLat} AND ${neLng}
-		and ao.area between 20 and 30
-		group by location;
+	<select id="apart_filter_Area" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+	    SELECT 
+	        AVG(a.latitude) AS latitude,
+	        AVG(a.longitude) AS longitude,
+	        ROUND(AVG(ao.price)) AS avgPrice,
+	        COUNT(*) AS tradeCount,
+	        <choose>
+	            <when test="level &gt;= 10">
+	                SUBSTRING_INDEX(a.sgg, ' ', 1) AS location
+	            </when>
+	            <when test="level &gt;= 7 and level &lt;= 9">
+	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1) AS location
+	            </when>
+	            <when test="level &gt;= 5 and level &lt;= 7">
+	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1) AS location
+	            </when>
+	            <otherwise>
+	                a.apart_id as apartId,
+	                a.danji,
+	                a.latitude,
+	                a.longitude
+	            </otherwise>
+	        </choose>
+	    FROM apart a
+	    LEFT JOIN apart_order ao 
+	           ON a.apart_id = ao.apart_id
+	    WHERE latitude BETWEEN #{swLat} AND #{neLat}
+	      AND longitude BETWEEN #{swLng} AND #{neLng}
+	      AND ao.area BETWEEN #{activeFilterAreaStart} AND #{activeFilterAreaEnd}
+	    <choose>
+	        <when test="level >= 10">
+	            GROUP BY SUBSTRING_INDEX(a.sgg, ' ', 1)
+	        </when>
+	        <when test="level &gt;= 7 and level &lt;= 9">
+	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1)
+	        </when>
+	        <when test="level &gt;= 5 and level &lt;= 7">
+	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1)
+	        </when>
+	        <otherwise>
+	            GROUP BY a.apart_id, a.danji, a.latitude, a.longitude
+	        </otherwise>
+	    </choose>
+	    	
 	</select>
-	
 	
 	<!-- 아파트 필터링으로 신고가 조회 리스트 -->
 	<select id="apart_filter_price_highest" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 		SELECT 
-		    a.apart_id as apartId,
+		    a.apart_id AS apartId,
 		    a.danji,
 		    a.latitude,
 		    a.longitude,
-		    r.price AS recentPrice,
 		    r.area,
-		    CONCAT(r.contract_ym, LPAD(r.contract_day, 2, '0')) AS recentDate, 
-		    p.prevMaxPrice,
-		    COUNT(*) AS tradeCount,
-		    ROUND(AVG(r.price)) AS avgPrice
+		    r.price AS recentPrice,
+		    r.recentDate,
+		    p.prevMaxPrice
 		FROM apart a
 		JOIN (
-		    SELECT ao1.apart_id, ao1.price, ao1.area, ao1.contract_ym, ao1.contract_day
+		    -- 최근 거래 (단지별 + 평형별)
+		    SELECT ao1.apart_id, ao1.area, ao1.price,
+		           CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) AS recentDate
 		    FROM apart_order ao1
 		    JOIN (
-		        SELECT apart_id, MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0'))) AS recent_contract
+		        SELECT apart_id, area, MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0'))) AS recent_contract
 		        FROM apart_order
-		        GROUP BY apart_id
+		        GROUP BY apart_id, area
 		    ) recent 
 		      ON recent.apart_id = ao1.apart_id
+		     AND recent.area = ao1.area
 		     AND CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) = recent.recent_contract
 		) r ON r.apart_id = a.apart_id
 		JOIN (
-		    SELECT ao.apart_id, MAX(ao.price) AS prevMaxPrice
+		    -- 과거 동일 평형에서 최고가
+		    SELECT ao.apart_id, ao.area, MAX(ao.price) AS prevMaxPrice
 		    FROM apart_order ao
 		    WHERE CONCAT(ao.contract_ym, LPAD(ao.contract_day,2,'0')) &lt; (
 		        SELECT MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0')))
 		        FROM apart_order ao2
 		        WHERE ao2.apart_id = ao.apart_id
-		         AND ao2.area = ao.area
+		          AND ao2.area = ao.area
 		    )
-		    GROUP BY ao.apart_id
-		) p ON p.apart_id = a.apart_id
-		WHERE r.price > p.prevMaxPrice 
-		and latitude BETWEEN ${swLat} AND ${neLat}
-		AND longitude BETWEEN ${swLng} AND ${neLng}
-		GROUP BY a.apart_id, a.danji, r.price, r.area, r.contract_ym, r.contract_day, p.prevMaxPrice;
+		    GROUP BY ao.apart_id, ao.area
+		) p ON p.apart_id = a.apart_id AND p.area = r.area
+		WHERE r.price > p.prevMaxPrice
+		  AND latitude BETWEEN ${swLat} AND ${neLat}
+		  AND longitude BETWEEN ${swLng} AND ${neLng};
 	</select>
 	
 	<!-- 아파트 필터링으로 하락거래 조회 리스트 -->

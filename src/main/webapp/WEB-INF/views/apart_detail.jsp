@@ -6,6 +6,10 @@
 <!DOCTYPE html>
 <html>
 <head>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
 <meta charset="UTF-8">
 <title>아파트 상세정보</title>
 <style>
@@ -289,7 +293,72 @@
         </div>
     </c:if>
 
+
+	<!-- 여기다 평형별 단가 차트 -->
+	<div class="col-md-6 mb-4">
+		<div class="card">
+			<div class="card-header">
+				<h5>아파트 평형별 단가 차트</h5>
+			</div>
+			<div class="card-body">
+				<canvas id="myChart" width="400" height="400"></canvas>			
+			</div>
+		</div>
+	</div>
+	
+	
 </div>
+
+<script>
+const apartAreaTradeData=JSON.parse('${apartAreaTradeJson}');
+const areaArea=apartAreaTradeData.map(function(a){
+	return (a.area/3.3).toFixed(1)+"평";
+});
+const areaPyeongPrice=apartAreaTradeData.map(function(a){
+	return a.pyeongPrice;
+});
+
+const ctx=document.getElementById('myChart').getContext('2d');
+const myChart=new Chart(ctx,{
+	type: 'bar',		
+	data:{
+		labels: areaArea,
+		datasets:[{
+			label: '아파트 평형별 단가 차트',
+			data:areaPyeongPrice,
+			backgroundColor:[
+				'rgba(255,199,132,1.0)',
+				'rgba(255,99,132,0.2)',
+				'rgba(255,99,132,0.2)',
+				'rgba(255,99,132,1.0)',
+				'rgba(255,99,132,0.5)',
+				'#0000ff'
+			],
+			borderColor:[
+				'rgba(200,99,232,1.0)',
+				'rgba(200,199,9,1.0)',
+				'rgba(200,199,50,1.0)',
+				'rgba(200,199,100,1.0)',
+				'rgba(200,199,150,1.0)',
+				'rgba(200,199,232,1.0)',
+				
+			],
+			borderWidth:3
+		
+		}]
+	},
+	options:{
+		scales:{
+			y:{
+				beginAtzero:true
+			}	
+		}	
+	}
+	
+
+});
+
+</script>
 
 </body>
 </html>

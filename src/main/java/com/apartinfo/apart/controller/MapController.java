@@ -187,22 +187,24 @@ public class MapController {
 			activeFilterPriceEnd=Long.valueOf("1000000000000");
 		}
 		
-		
 		int activeFilterAreaStart=-1;
 		int activeFilterAreaEnd=0;
 		
-		if(activeFilter.equals("20평 미만")) {
+		if(activeFilter.equals("10평 미만")) {
 			activeFilterAreaStart=0;
-			activeFilterAreaEnd=20;
+			activeFilterAreaEnd=33;
+		}else if(activeFilter.equals("10평 ~ 20평")) {
+			activeFilterAreaStart=33;
+			activeFilterAreaEnd=66;
 		}else if(activeFilter.equals("20평 ~ 30평")) {
-			activeFilterAreaStart=20;
-			activeFilterAreaEnd=30;
+			activeFilterAreaStart=66;
+			activeFilterAreaEnd=99;
 		}else if(activeFilter.equals("30평 ~ 40평")) {
-			activeFilterAreaStart=30;
-			activeFilterAreaEnd=40;
+			activeFilterAreaStart=99;
+			activeFilterAreaEnd=132;
 		}else if(activeFilter.equals("40평 이상")) {
-			activeFilterAreaStart=40;
-			activeFilterAreaEnd=5000;
+			activeFilterAreaStart=132;
+			activeFilterAreaEnd=165;
 		}
 		
 		if(activeFilterPriceStart!=-1) {

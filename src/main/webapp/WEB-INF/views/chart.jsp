@@ -31,7 +31,7 @@
 	<div class="col-md-6 mb-4">
 		<div class="card">
 			<div class="card-header">
-				<h5>m^2(제곱미터)별 평균 가격 차트</h5>
+				<h5>평형별 평균 가격 차트</h5>
 			</div>
 			<div class="card-body">
 				<canvas id="myChart2" width="400" height="400"></canvas>				
@@ -57,6 +57,17 @@
 			</div>
 			<div class="card-body">
 				<canvas id="myChart4" width="400" height="400"></canvas>				
+			</div>
+		</div>
+	</div>
+	
+	<div class="col-md-6 mb-4">
+		<div class="card">
+			<div class="card-header">
+				<h5>평형별 거래량 차트</h5>
+			</div>
+			<div class="card-body">
+				<canvas id="myChart5" width="400" height="400"></canvas>				
 			</div>
 		</div>
 	</div>
@@ -86,11 +97,16 @@ const areaRange=apartAreaData.map(function(a){
 const areaAvgPrices=apartAreaData.map(function(a){
 	return a.avgPrice;
 });
+const areaTradeCount=apartAreaData.map(function(a){
+	return a.tradeCount;
+});
+
+
 const apartTradeData=JSON.parse('${apartTradeJson}');
-const tradepriceRange=apartTradeData.map(function(a){
+const tradePriceRange=apartTradeData.map(function(a){
 	return a.priceRange;
 })
-const tradetradeCount=apartTradeData.map(function(a){
+const tradeTradeCount=apartTradeData.map(function(a){
 	return a.tradeCount;
 })
 
@@ -145,7 +161,7 @@ const myChart2=new Chart(ctx2,{
 	data:{
 		labels: areaRange,
 		datasets:[{
-			label: 'm^2(제곱미터)별 평균 가격 차트',
+			label: '평형별 평균 가격 차트',
 			data:areaAvgPrices,
 			backgroundColor:[
 				'rgba(255,199,132,1.0)',
@@ -225,10 +241,52 @@ const ctx4=document.getElementById('myChart4').getContext('2d');
 const myChart4=new Chart(ctx4,{
 	type: 'bar',		
 	data:{
-		labels: tradepriceRange,
+		labels: tradePriceRange,
 		datasets:[{
 			label: '가격대별 거래량 차트',
-			data: tradetradeCount,
+			data: tradeTradeCount,
+			backgroundColor:[
+				'rgba(255,199,132,1.0)',
+				'rgba(255,99,132,0.2)',
+				'rgba(255,99,132,0.2)',
+				'rgba(255,99,132,1.0)',
+				'rgba(255,99,132,0.5)',
+				'#0000ff'
+			],
+			borderColor:[
+				'rgba(200,99,232,1.0)',
+				'rgba(200,199,9,1.0)',
+				'rgba(200,199,50,1.0)',
+				'rgba(200,199,100,1.0)',
+				'rgba(200,199,150,1.0)',
+				'rgba(200,199,232,1.0)',
+				
+			],
+			borderWidth:3
+		
+		}]
+	},
+	options:{
+		scales:{
+			y:{
+				beginAtzero:true
+			}	
+		}	
+	}
+	
+
+});
+
+
+//model.addAttribute("apartTradeDtos",apartTradeDtos);
+const ctx5=document.getElementById('myChart5').getContext('2d');
+const myChart5=new Chart(ctx5,{
+	type: 'bar',		
+	data:{
+		labels: areaRange,
+		datasets:[{
+			label: '폏형별 거래량 차트',
+			data: areaTradeCount,
 			backgroundColor:[
 				'rgba(255,199,132,1.0)',
 				'rgba(255,99,132,0.2)',
