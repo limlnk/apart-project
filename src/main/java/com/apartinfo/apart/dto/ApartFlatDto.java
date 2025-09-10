@@ -76,4 +76,7 @@ public class ApartFlatDto {
     //
     int pyeongPrice;
     
+    //
+    int rankNum;
+    
 }

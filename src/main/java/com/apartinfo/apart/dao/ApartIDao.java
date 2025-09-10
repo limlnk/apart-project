@@ -37,7 +37,7 @@ public interface ApartIDao {
 	
 	//아파트 아이디로 평형별 아파트 단가 검색 리스트
 	public ArrayList<ApartFlatDto> apart_area_price_list(Long apart_id);
-
+	
 	//아파트 데이터베이스에서 전부 검색하고 평균단가를 가지고 가져오는 리스트
 	public ArrayList<ApartFlatDto> apart_list_with_avg_price();
 
@@ -71,7 +71,13 @@ public interface ApartIDao {
 	
 	//평형별 아파트 거래량 검색 리스트
 	public ArrayList<ApartFlatDto> apart_area_Trade_list();
-
+	
+	//월별 아파트 거래내역 검색 리스트 
+	public ArrayList<ApartFlatDto> apart_months_list();
+	
+	//아파트 가격 리스트
+	public ArrayList<ApartFlatDto> apart_rank_list();
+	
 	//
 	public ArrayList<ApartFlatDto> apart_filter_price(int level, Long activeFilterPriceStart, Long activeFilterPriceEnd,
 			String swLat, String swLng, String neLat, String neLng);

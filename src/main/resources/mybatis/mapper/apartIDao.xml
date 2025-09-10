@@ -611,6 +611,37 @@
 		AND longitude BETWEEN ${swLng} AND ${neLng}
 		GROUP BY a.apart_id, a.danji, r.area, r.price, r.recentDate, p.prevPrice;
 	</select>
+	
+	<!-- 월별 아파트 검색 리스트 -->
+	<select id="apart_months_list" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+		select a.danji,ao.price,ao.area, ao.contract_ym as contractYm, count(*) as tradeCount
+		from apart a
+		left join apart_order ao on a.apart_id=ao.apart_id 
+		group by ao.contract_ym;
+	</select>
+	
+	<!-- 아파트 가격 내림차순 리스트 -->
+	<select id="apart_rank_list" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+		SELECT 
+		    ROW_NUMBER() OVER (ORDER BY price DESC) AS rankNum,
+		    sgg,
+		    danji,
+		    area,
+		    price
+		FROM (
+		    SELECT 
+		        a.sgg,
+		        a.danji,
+		        ao.area,
+		        ao.price
+		    FROM apart a
+		    LEFT JOIN apart_order ao ON a.apart_id = ao.apart_id
+		) AS sorted_aparts
+		ORDER BY price DESC
+		limit 50;
+	</select>
+
+	
 </mapper>
 
 

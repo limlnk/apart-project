@@ -44,6 +44,7 @@ import com.apartinfo.apart.service.ApartDetailService;
 import com.apartinfo.apart.service.ApartGraphService;
 import com.apartinfo.apart.service.ApartHomeService;
 import com.apartinfo.apart.service.ApartMapService;
+import com.apartinfo.apart.service.ApartRankService;
 import com.apartinfo.apart.service.ApartServiceInter;
 import com.apartinfo.apart.service.ApartWrite2Service;
 import com.apartinfo.apart.service.ApartWriteExcelService;
@@ -97,6 +98,16 @@ public class apartController {
 		apartServiceInter.execute(model);
 		
 		return "graph";
+	}
+	
+	//순위분석
+	@RequestMapping("/rank")
+	public String rank(HttpServletRequest request,Model model) {
+		
+		model.addAttribute("request",request);
+		apartServiceInter=new ApartRankService(apartIDao);
+		apartServiceInter.execute(model);
+		return "rank";
 	}
 	
 	
