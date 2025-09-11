@@ -87,15 +87,12 @@ public interface ApartIDao {
 			String swLat, String swLng, String neLat, String neLng);
 
 	//
-	public ArrayList<ApartFlatDto> apart_filter_price_highest(String swLat, String swLng, String neLat,
+	public ArrayList<ApartFlatDto> apart_filter_price_highest(int level, String swLat, String swLng, String neLat,
 			String neLng);
 
 	//
-	public ArrayList<ApartFlatDto> apart_filter_price_down(String swLat, String swLng, String neLat, String neLng);
-
-
-
-
+	public ArrayList<ApartFlatDto> apart_filter_price_down(int level, String swLat, String swLng, String neLat,
+			String neLng);
 
 	
 	

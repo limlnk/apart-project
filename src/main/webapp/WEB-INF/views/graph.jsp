@@ -17,7 +17,7 @@
 <div class="col-md-6 mb-4">			
 	<div class="card">
 		<div class="card-header">
-			<h5>월별 거래량 차트</h5>
+			<h5>월별 거래량 그래프</h5>
 		</div>
 		<div class="card-body">
 			<canvas id="myChart" width="400" height="400"></canvas>			
@@ -42,7 +42,7 @@ new Chart(ctx, {
   data: {
     labels: monthContractYm,
     datasets: [{
-      label: '월별 거래량 차트',
+      label: '월별 거래량 그래프',
       data: monthTradeCount,
       borderColor: 'blue',
       backgroundColor: 'rgba(54,162,235,0.2)',

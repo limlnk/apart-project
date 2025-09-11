@@ -520,96 +520,151 @@
 	</select>
 	
 	<!-- 아파트 필터링으로 신고가 조회 리스트 -->
-	<select id="apart_filter_price_highest" resultType="com.apartinfo.apart.dto.ApartFlatDto">
-		SELECT 
-		    a.apart_id AS apartId,
-		    a.danji,
-		    a.latitude,
-		    a.longitude,
-		    r.area,
-		    r.price AS recentPrice,
-		    r.recentDate,
-		    p.prevMaxPrice
-		FROM apart a
-		JOIN (
-		    -- 최근 거래 (단지별 + 평형별)
-		    SELECT ao1.apart_id, ao1.area, ao1.price,
-		           CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) AS recentDate
-		    FROM apart_order ao1
-		    JOIN (
-		        SELECT apart_id, area, MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0'))) AS recent_contract
-		        FROM apart_order
-		        GROUP BY apart_id, area
-		    ) recent 
-		      ON recent.apart_id = ao1.apart_id
-		     AND recent.area = ao1.area
-		     AND CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) = recent.recent_contract
-		) r ON r.apart_id = a.apart_id
-		JOIN (
-		    -- 과거 동일 평형에서 최고가
-		    SELECT ao.apart_id, ao.area, MAX(ao.price) AS prevMaxPrice
-		    FROM apart_order ao
-		    WHERE CONCAT(ao.contract_ym, LPAD(ao.contract_day,2,'0')) &lt; (
-		        SELECT MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0')))
-		        FROM apart_order ao2
-		        WHERE ao2.apart_id = ao.apart_id
-		          AND ao2.area = ao.area
-		    )
-		    GROUP BY ao.apart_id, ao.area
-		) p ON p.apart_id = a.apart_id AND p.area = r.area
-		WHERE r.price > p.prevMaxPrice
-		  AND latitude BETWEEN ${swLat} AND ${neLat}
-		  AND longitude BETWEEN ${swLng} AND ${neLng};
+	<select id="apart_filter_price_highest" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+	    SELECT 
+	        <choose>
+	            <when test="level &gt;= 10">
+	                SUBSTRING_INDEX(a.sgg, ' ', 1) AS location
+	            </when>
+	            <when test="level &gt;= 7 and level &lt;= 9">
+	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1) AS location
+	            </when>
+	            <when test="level &gt;= 5 and level &lt;= 7">
+	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1) AS location
+	            </when>
+	            <otherwise>
+	                a.apart_id   AS apartId,
+	                a.danji,
+	                a.latitude,
+	                a.longitude
+	            </otherwise>
+	        </choose>,
+	        a.apart_id as apartId,
+	        r.area,
+	        r.price AS recentPrice,
+	        r.recentDate,
+	        p.prevMaxPrice,
+	        avg(a.latitude) as latitude,
+	        avg(a.longitude) as longitude,
+	        ROUND(AVG(r.price)) AS avgPrice,
+	        COUNT(*) AS tradeCount
+	    FROM apart a
+	    JOIN (
+	        -- 최근 거래 (단지별 + 평형별)
+	        SELECT ao1.apart_id, ao1.area, ao1.price,
+	               CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) AS recentDate
+	        FROM apart_order ao1
+	        JOIN (
+	            SELECT apart_id, area, MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0'))) AS recent_contract
+	            FROM apart_order
+	            GROUP BY apart_id, area
+	        ) recent 
+	          ON recent.apart_id = ao1.apart_id
+	         AND recent.area = ao1.area
+	         AND CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) = recent.recent_contract
+	    ) r ON r.apart_id = a.apart_id
+	    JOIN (
+	        -- 과거 동일 평형에서 최고가
+	        SELECT ao.apart_id, ao.area, MAX(ao.price) AS prevMaxPrice
+	        FROM apart_order ao
+	        WHERE CONCAT(ao.contract_ym, LPAD(ao.contract_day,2,'0')) &lt; (
+	            SELECT MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0')))
+	            FROM apart_order ao2
+	            WHERE ao2.apart_id = ao.apart_id
+	              AND ao2.area = ao.area
+	        )
+	        GROUP BY ao.apart_id, ao.area
+	    ) p ON p.apart_id = a.apart_id AND p.area = r.area
+	    WHERE r.price > p.prevMaxPrice
+	      AND latitude BETWEEN #{swLat} AND #{neLat}
+	      AND longitude BETWEEN #{swLng} AND #{neLng}
+	    
+	    <choose>
+	        <when test="level &gt;= 10">
+	            GROUP BY SUBSTRING_INDEX(a.sgg, ' ', 1)
+	        </when>
+	        <when test="level &gt;= 7 and level &lt;= 9">
+	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1)
+	        </when>
+	        <when test="level &gt;= 5 and level &lt;= 7">
+	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1)
+	        </when>
+	        <otherwise>
+	            GROUP BY a.apart_id, a.danji, a.latitude, a.longitude, r.area
+	        </otherwise>
+	    </choose>
 	</select>
-	
+		
 	<!-- 아파트 필터링으로 하락거래 조회 리스트 -->
-	<select id="apart_filter_price_down" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+	<select id="apart_filter_price_down" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 		SELECT 
-		    a.apart_id as apartId,
-		    a.danji,
-		    a.latitude,
-		    a.longitude,
-		    r.area,
-		    r.price AS recentPrice,
-		    r.recentDate,
-		    p.prevPrice
-		FROM apart a
-		JOIN (
-		    SELECT ao1.apart_id, ao1.area, ao1.price, 
-		           CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) AS recentDate
-		    FROM apart_order ao1
-		    JOIN (
-		        SELECT apart_id, area, MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0'))) AS recent_contract
-		        FROM apart_order
-		        GROUP BY apart_id, area
-		    ) recent 
-		      ON recent.apart_id = ao1.apart_id
-		     AND recent.area = ao1.area
-		     AND CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) = recent.recent_contract
-		) r ON r.apart_id = a.apart_id
-		JOIN (
-		    SELECT ao1.apart_id, ao1.area, ao1.price AS prevPrice
-		    FROM apart_order ao1
-		    JOIN (
-		        SELECT ao2.apart_id, ao2.area, 
-		               MAX(CONCAT(ao2.contract_ym, LPAD(ao2.contract_day,2,'0'))) AS prev_contract
-		        FROM apart_order ao2
-		        WHERE CONCAT(ao2.contract_ym, LPAD(ao2.contract_day,2,'0')) &lt; (
-		            SELECT MAX(CONCAT(contract_ym, LPAD(contract_day,2,'0')))
-		            FROM apart_order ao3
-		            WHERE ao3.apart_id = ao2.apart_id
-		              AND ao3.area = ao2.area
-		        )
-		        GROUP BY ao2.apart_id, ao2.area
-		    ) prev
-		      ON prev.apart_id = ao1.apart_id
-		     AND prev.area = ao1.area
-		     AND CONCAT(ao1.contract_ym, LPAD(ao1.contract_day,2,'0')) = prev.prev_contract
-		) p ON p.apart_id = a.apart_id AND p.area = r.area
-		WHERE r.price &lt; p.prevPrice
-		and latitude BETWEEN ${swLat} AND ${neLat}
-		AND longitude BETWEEN ${swLng} AND ${neLng}
-		GROUP BY a.apart_id, a.danji, r.area, r.price, r.recentDate, p.prevPrice;
+	        <choose>
+	            <when test="level &gt;= 10">
+	                SUBSTRING_INDEX(a.sgg, ' ', 1) AS location
+	            </when>
+	            <when test="level &gt;= 7 and level &lt;= 9">
+	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1) AS location
+	            </when>
+	            <when test="level &gt;= 5 and level &lt;= 7">
+	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1) AS location
+	            </when>
+	            <otherwise>
+	                a.apart_id   AS apartId,
+	                a.danji,
+	                a.latitude,
+	                a.longitude
+	            </otherwise>
+	        </choose>,
+	        ao.area,
+	        ao.price       AS prevPrice,
+	        ao.contract_ym AS prevYM,
+	        ao.contract_day AS prevDay,
+	        avg(a.latitude) as latitude,
+	        avg(a.longitude) as longitude,
+	        ROUND(AVG(ao.price)) AS avgPrice,
+	        COUNT(*) AS tradeCount,
+	        r.price        AS recentPrice,
+	        r.contract_ym  AS recentYM,
+	        r.contract_day AS recentDay
+	    FROM apart a
+	    JOIN apart_order ao
+	      ON a.apart_id = ao.apart_id
+	    JOIN (
+	        -- 아파트, 평형별 가장 최근 거래만 추출
+	        SELECT ao.apart_id, ao.area,
+	               ao.price, ao.contract_ym, ao.contract_day
+	        FROM apart_order ao
+	        JOIN (
+	            SELECT apart_id, area,
+	                   MAX(CONCAT(contract_ym, LPAD(contract_day, 2, '0'))) AS maxDate
+	            FROM apart_order
+	            GROUP BY apart_id, area
+	        ) latest
+	          ON ao.apart_id = latest.apart_id
+	         AND ao.area = latest.area
+	         AND CONCAT(ao.contract_ym, LPAD(ao.contract_day, 2, '0')) = latest.maxDate
+	    ) r
+	      ON ao.apart_id = r.apart_id
+	     AND ao.area = r.area
+	    WHERE CONCAT(ao.contract_ym, LPAD(ao.contract_day, 2, '0'))
+	          &lt; CONCAT(r.contract_ym, LPAD(r.contract_day, 2, '0'))
+	      AND ao.price > r.price
+	      and latitude BETWEEN #{swLat} AND #{neLat}
+		  AND longitude BETWEEN #{swLng} AND #{neLng}
+	    <choose>
+	        <when test="level >= 10">
+	            GROUP BY SUBSTRING_INDEX(a.sgg, ' ', 1)
+	        </when>
+	        <when test="level &gt;= 7 and level &lt;= 9">
+	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1)
+	        </when>
+	        <when test="level &gt;= 5 and level &lt;= 7">
+	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1)
+	        </when>
+	        <otherwise>
+	            GROUP BY a.apart_id, a.danji, a.latitude, a.longitude, ao.area
+	        </otherwise>
+	    </choose>
 	</select>
 	
 	<!-- 월별 아파트 검색 리스트 -->

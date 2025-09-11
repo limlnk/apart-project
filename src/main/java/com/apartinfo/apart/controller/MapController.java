@@ -212,9 +212,9 @@ public class MapController {
 		}else if(activeFilterAreaStart!=-1) {
 			result=apartIDao.apart_filter_Area(Level,activeFilterAreaStart,activeFilterAreaEnd,swLat,swLng,neLat,neLng);
 		}else if(activeFilter.equals("신고가")) {
-			result=apartIDao.apart_filter_price_highest(swLat,swLng,neLat,neLng);
+			result=apartIDao.apart_filter_price_highest(Level,swLat,swLng,neLat,neLng);
 		}else if(activeFilter.equals("하락거래")) {
-			result=apartIDao.apart_filter_price_down(swLat,swLng,neLat,neLng);
+			result=apartIDao.apart_filter_price_down(Level,swLat,swLng,neLat,neLng);
 		}
 		
 		// 결과 확인

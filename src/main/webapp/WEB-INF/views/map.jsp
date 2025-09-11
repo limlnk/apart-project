@@ -187,6 +187,8 @@
   
   <p id="panel-price"></p>
   <p id="panel-tradeCount"></p>
+  <p id="panel-highestPrice"></p>
+  <p id="panel-downTrade"></p>
   
   <button id="panel-button"></button>
   <!-- 시세 그래프 영역 -->
