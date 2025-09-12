@@ -6,7 +6,7 @@ import java.util.Map;
 import org.springframework.ui.Model;
 
 import com.apartinfo.apart.dao.ApartIDao;
-import com.apartinfo.apart.dto.ApartDto2;
+import com.apartinfo.apart.dto.ApartDto;
 import com.apartinfo.apart.dto.ApartFlatDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 

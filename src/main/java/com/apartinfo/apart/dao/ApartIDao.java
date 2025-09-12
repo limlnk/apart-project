@@ -6,10 +6,10 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.apartinfo.apart.dto.ApartDto;
-import com.apartinfo.apart.dto.ApartDto2;
+import com.apartinfo.apart.dto.ApartDto;
 import com.apartinfo.apart.dto.ApartFlatDto;
 import com.apartinfo.apart.dto.ApartOrderDto;
-import com.apartinfo.apart.dto.ApartOrderDto2;
+import com.apartinfo.apart.dto.ApartOrderDto;
 
 @Mapper
 public interface ApartIDao {
@@ -19,18 +19,18 @@ public interface ApartIDao {
 
 	
 	//아파트 정보 생성
-	public int apart_write(ApartDto2 apartDto);
+	public int apart_write(ApartDto apartDto);
 
 
 	//아파트 거래내역 정보 생성
-	public int apart_order_write(ApartOrderDto2 apartOrderDto);
+	public int apart_order_write(ApartOrderDto apartOrderDto);
 
 
 	//단일 아파트 데이터로 아파트 검색
-	public ApartDto2 apart_select(ApartDto2 apartDto);
+	public ApartDto apart_select(ApartDto apartDto);
 	
 	//아파트 검색어로 아파트 조회 리스트
-	public ArrayList<ApartDto2> searchApart(String keyword);
+	public ArrayList<ApartDto> searchApart(String keyword);
 	
 	//아파트 키로 아파트 조회 및 거래내역 조회 리스트
 	public ArrayList<ApartFlatDto> apart_select_by_id(Long apart_id);
@@ -77,6 +77,9 @@ public interface ApartIDao {
 	
 	//아파트 가격 리스트
 	public ArrayList<ApartFlatDto> apart_rank_list();
+	
+	//
+	public ArrayList<ApartFlatDto> apart_trade_rank_list();
 	
 	//
 	public ArrayList<ApartFlatDto> apart_filter_price(int level, Long activeFilterPriceStart, Long activeFilterPriceEnd,

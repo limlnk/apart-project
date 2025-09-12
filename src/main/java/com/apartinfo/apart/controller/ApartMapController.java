@@ -20,7 +20,7 @@ import com.apartinfo.apart.service.ApartZoomService;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
-public class MapController {
+public class ApartMapController {
 
 	@Autowired
 	private ApartIDao apartIDao;

@@ -43,8 +43,15 @@ public class ApartRankService implements ApartServiceInter {
 		
 		try {
 			//아파트를 가져와서 아파트 가격 순위별로 조회 리스트
-			ArrayList<ApartFlatDto> apartRankDtos=apartIDao.apart_rank_list();			
+			ArrayList<ApartFlatDto> apartRankDtos=apartIDao.apart_rank_list();	
+			
+			//거래량/상승률 top 지역,단지
+			ArrayList<ApartFlatDto> apartTradeTopDtos=apartIDao.apart_trade_rank_list();
+			
+			
+			
 			model.addAttribute("apartRankDtos",apartRankDtos);
+			model.addAttribute("apartTradeTopDtos",apartTradeTopDtos);
 			System.out.println("apartRankDto:"+apartRankDtos.get(0).getDanji());
 		}catch(Exception e) {
 			e.printStackTrace();

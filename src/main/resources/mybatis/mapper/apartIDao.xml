@@ -12,7 +12,7 @@
   	</select>
   	
   	<!-- 아파트 기본정보로 검색 -->
-  	<select id="apart_select" parameterType="com.apartinfo.apart.dto.ApartDto2" resultType="com.apartinfo.apart.dto.ApartDto2">
+  	<select id="apart_select" parameterType="com.apartinfo.apart.dto.ApartDto" resultType="com.apartinfo.apart.dto.ApartDto">
 	  	SELECT 
 	        apart_id as apartId,
 	        sgg,
@@ -33,7 +33,7 @@
   	</select>
   	
   	<!-- 아파트 기본 정보 생성 -->
-    <insert id="apart_write" parameterType="com.apartinfo.apart.dto.ApartDto2" useGeneratedKeys="true" keyProperty="apartId">
+    <insert id="apart_write" parameterType="com.apartinfo.apart.dto.ApartDto" useGeneratedKeys="true" keyProperty="apartId">
         INSERT INTO apart (
             sgg, 
             bunji, 
@@ -58,7 +58,7 @@
     </insert>
 
 	 <!--아파트 거래 내역 생성 -->
-    <insert id="apart_order_write" parameterType="com.apartinfo.apart.dto.ApartOrderDto2">
+    <insert id="apart_order_write" parameterType="com.apartinfo.apart.dto.ApartOrderDto">
         INSERT INTO apart_order (
             apart_id,
             area, 
@@ -92,7 +92,7 @@
     
     <!-- 아파트 검색 -->
     <!-- 아파트 검색어로 아파트 리스트 조회 -->
-    <select id="searchApart" parameterType="String" resultType="com.apartinfo.apart.dto.ApartDto2">
+    <select id="searchApart" parameterType="String" resultType="com.apartinfo.apart.dto.ApartDto">
 	    SELECT
 	        MIN(apart_id) AS apartId,
 	        sgg,
@@ -418,6 +418,16 @@
 	        when 200000 &lt;= price then '20억-'
 	        end
 	        order by min(price);
+	</select>
+	
+	<!-- 거래량이 많은 지역과 단지 조회 리스트 -->
+	<select id="apart_trade_rank_list" resultType="com.apartinfo.apart.dto.ApartFlatDto">
+		select row_number() over (order by tradeCount desc) as rankNum ,a.danji,a.sgg, count(*) as tradeCount,avg(ao.price) as avgPrice
+		from apart a
+		left join apart_order ao on a.apart_id=ao.apart_id
+		group by a.danji,a.sgg
+		order by tradeCount desc
+		limit 50;
 	</select>
 	
 	

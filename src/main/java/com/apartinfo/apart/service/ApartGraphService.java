@@ -31,6 +31,10 @@ public class ApartGraphService implements ApartServiceInter{
 			
 			ObjectMapper mapper=new ObjectMapper();
 			String apartMonthsJson=mapper.writeValueAsString(apartMonthsDtos);
+			
+			// 그래프 서비스 추가
+			
+			//랭크 지표 추가
 				
 			model.addAttribute("apartMonthsJson",apartMonthsJson);
 			System.out.println("apartMonthsJson:"+apartMonthsDtos.get(0).getDanji());

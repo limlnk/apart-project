@@ -16,8 +16,72 @@
 
 <h2>chart</h2>
 
+<style>
+.radio-group{
+
+}
+
+</style>
+
+<!-- 라디오 버튼에 따라서 표의 invisible 설정 -->
+<!-- 이거 active를 하는것이 옳은것  -->
+<div class="radio-group">
+    <!-- 라벨과 연결하여 접근성 개선 -->
+    <div class="radio-item">
+        <input id="regionprice" type="radio" name="chart" value="regionprice" onchange="showChart()">
+        <label for="regionprice">지역별 평균 가격 차트</label>
+    </div>
+    
+    <div class="radio-item">
+        <input id="area" type="radio" name="chart" value="area" onchange="showChart()">
+        <label for="area">평형별 평균 가격 차트</label>
+    </div>
+    
+    <div class="radio-item">
+        <input id="regiontrade" type="radio" name="chart" value="regiontrade" onchange="showChart()">
+        <label for="regiontrade">지역별 평균 거래량 차트</label>
+    </div>
+    
+    <div class="radio-item">
+        <input id="pricetrade" type="radio" name="chart" value="pricetrade" onchange="showChart()">
+        <label for="pricetrade">가격대별 거래량 차트</label>
+    </div>
+    
+    <div class="radio-item">
+        <input id="areatrade" type="radio" name="chart" value="areatrade" onchange="showChart()">
+        <label for="areatrade">평형별 거래량 차트</label>
+    </div>
+</div>
+<script>
+/* function showChart() {
+    const selectedChart = document.querySelector('input[name="chart"]:checked');
+    
+    if (!selectedChart) return;
+    
+    console.log('선택된 차트:', selectedChart.value);
+    
+    // 모든 차트 숨기기
+    document.querySelectorAll('.chart-container').forEach(container => {
+        container.style.display = 'none';
+        container.classList.remove('active');
+    });
+    
+    // 선택된 차트 보이기
+    const targetContainer = document.getElementById(`chart-${selectedChart.value}`);
+    console.log('찾은 컨테이너:', targetContainer);
+    
+    if (targetContainer) {
+        targetContainer.style.display = 'block';
+        targetContainer.classList.add('active');
+        console.log('차트 표시 완료:', selectedChart.value);
+    } else {
+        console.error('차트 컨테이너를 찾을 수 없음:', `chart-${selectedChart.value}`);
+    }
+} */
+</script>
+
 <div class="row">
-	<div class="col-md-6 mb-4">
+	<div id="chart-regionprice" class="chart-container col-md-6 mb-4">
 		<div class="card">
 			<div class="card-header">
 				<h5>지역별 평균 가격 차트</h5>
@@ -28,7 +92,7 @@
 		</div>
 	</div>
 	
-	<div class="col-md-6 mb-4">
+	<div id="chart-area" class="chart-container col-md-6 mb-4">
 		<div class="card">
 			<div class="card-header">
 				<h5>평형별 평균 가격 차트</h5>
@@ -39,7 +103,7 @@
 		</div>
 	</div>
 	
-	<div class="col-md-6 mb-4">
+	<div id="chart-regiontrade" class="chart-container col-md-6 mb-4">
 		<div class="card">
 			<div class="card-header">
 				<h5>지역별 평균 거래량 차트</h5>
@@ -50,7 +114,7 @@
 		</div>
 	</div>
 	
-	<div class="col-md-6 mb-4">
+	<div id="chart-pricetrade" class="chart-container col-md-6 mb-4">
 		<div class="card">
 			<div class="card-header">
 				<h5>가격대별 거래량 차트</h5>
@@ -61,7 +125,7 @@
 		</div>
 	</div>
 	
-	<div class="col-md-6 mb-4">
+	<div id="chart-areatrade" class="chart-container col-md-6 mb-4">
 		<div class="card">
 			<div class="card-header">
 				<h5>평형별 거래량 차트</h5>
@@ -319,5 +383,6 @@ const myChart5=new Chart(ctx5,{
 
 });
 </script>
+
 </body>
 </html>

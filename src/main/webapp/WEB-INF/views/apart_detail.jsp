@@ -9,6 +9,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js"></script>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<%@ include file="./header.jsp" %>
 
 <meta charset="UTF-8">
 <title>아파트 상세정보</title>

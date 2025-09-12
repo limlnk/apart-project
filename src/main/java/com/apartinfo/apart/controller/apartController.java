@@ -37,13 +37,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.apartinfo.apart.dao.ApartIDao;
 import com.apartinfo.apart.dto.ApartDto;
-import com.apartinfo.apart.dto.ApartDto2;
-import com.apartinfo.apart.dto.ApartOrderDto2;
+import com.apartinfo.apart.dto.ApartDto;
+import com.apartinfo.apart.dto.ApartOrderDto;
 import com.apartinfo.apart.service.ApartChartService;
 import com.apartinfo.apart.service.ApartDetailService;
 import com.apartinfo.apart.service.ApartGraphService;
 import com.apartinfo.apart.service.ApartHomeService;
 import com.apartinfo.apart.service.ApartMapService;
+import com.apartinfo.apart.service.ApartNoticeBoardService;
 import com.apartinfo.apart.service.ApartRankService;
 import com.apartinfo.apart.service.ApartServiceInter;
 import com.apartinfo.apart.service.ApartWrite2Service;
@@ -53,7 +54,7 @@ import com.apartinfo.apart.service.ApartWriteService;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Controller
-public class apartController {
+public class ApartController {
 
 	@Autowired
 	private ApartIDao apartIDao;
@@ -109,6 +110,18 @@ public class apartController {
 		apartServiceInter.execute(model);
 		return "rank";
 	}
+	
+	@RequestMapping("/noticeboard")
+	public String noticeboard(HttpServletRequest request,Model model) {
+		
+		model.addAttribute("request",request);
+		apartServiceInter=new ApartNoticeBoardService(apartIDao);
+		apartServiceInter.execute(model);
+		
+		return "noticeboard";
+	}
+	
+	
 	
 	
 	/*
@@ -337,7 +350,7 @@ public class apartController {
 			            System.out.println("위도: " + latitude + ", 경도: " + longitude);
 			            
 			            // DTO 생성
-			            ApartDto2 apartDto = new ApartDto2();
+			            ApartDto apartDto = new ApartDto();
 			            apartDto.setSgg(sgg);
 			            apartDto.setBonbun(bonBun);
 			            apartDto.setBubun(buBun);
@@ -347,7 +360,7 @@ public class apartController {
 			            apartDto.setLatitude(latitude);
 			            apartDto.setLongitude(longitude);
 
-			            ApartOrderDto2 apartOrderDto = new ApartOrderDto2();
+			            ApartOrderDto apartOrderDto = new ApartOrderDto();
 			            apartOrderDto.setArea(area);
 			            apartOrderDto.setContractYm(contractYm);
 			            apartOrderDto.setContractDay(contractDay);
@@ -370,7 +383,7 @@ public class apartController {
 			                Long apartId = null;
 			                
 			                // 1. 먼저 동일한 아파트가 이미 존재하는지 확인
-			                ApartDto2 existingApart = apartIDao.apart_select(apartDto);
+			                ApartDto existingApart = apartIDao.apart_select(apartDto);
 			                
 			                if (existingApart != null) {
 			                    // 이미 존재하는 아파트 - apart_id 재사용
