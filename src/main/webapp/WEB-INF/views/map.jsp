@@ -34,12 +34,68 @@
   top: 10px;
   right: 10px;
 }
+
+
+/* 지도 컨테이너를 relative로 설정 */
+#map {
+  position: relative;
+  width: 100%;
+  height: 80vh;
+}
+
+/* 카테고리 버튼 컨테이너를 지도 내부 좌측에 배치 */
+#button-container {
+	
+	margin-top: 200px;
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#button-container button {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition: all 0.2s ease;
+  min-width: 60px;
+}
+
+#button-container button:hover {
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  transform: translateY(-1px);
+}
+
+#button-container button.active {
+  background: #007bff;
+  color: white;
+  border-color: #0056b3;
+}
 </style>
 
 <body>
 <%@ include file="./header.jsp" %>
 
 <h2>map</h2>
+
+<!--좌측에 카테고리 버튼-->
+<div id="button-container">
+	<button>인구</button>
+	<button>지역</button>
+	<button>유동</button>
+	<button>상승</button>
+	<button>하락</button>
+	<button>밀집</button>
+	
+</div>
 
 <!-- 좌측 패널 -->
 <div id="side-panel" class="side-panel">
@@ -50,7 +106,7 @@
 </div>
 
 <!-- 지도 영역 -->
-<div id="map" style="width: calc(100% - 300px); height: 100vh;"></div>
+<div id="map" style="width: 100%; height: 80vh;"></div>
 <div>map</div>
 <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=d1b3416f07275e5515d6e5f5f3fdb500"></script>
 
@@ -145,10 +201,10 @@ kakao.maps.event.addListener(map, 'zoom_changed', function() {
 	bounds.toString();
 	
 	
-    // 최대 줌 14 제한
-    if(level > 14){
-        map.setLevel(14);
-        level = 14;
+    // 최대 줌 13 제한
+    if(level > 13){
+        map.setLevel(13);
+        level = 13;
     }
     console.log("현재 줌 레벨:", level);
     loadApartData(level,swLat,swLng,neLat,neLng);
