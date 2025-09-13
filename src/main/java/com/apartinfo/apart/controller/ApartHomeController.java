@@ -24,7 +24,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 
 @Controller
-public class ApartController2 {
+public class ApartHomeController {
 	
 	@Autowired
 	private ApartIDao apartIDao;

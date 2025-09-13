@@ -6,7 +6,7 @@ import java.util.Map;
 import org.springframework.ui.Model;
 
 import com.apartinfo.apart.dao.ApartIDao;
-import com.apartinfo.apart.dto.ApartDto2;
+import com.apartinfo.apart.dto.ApartDto;
 import com.apartinfo.apart.service.ApartServiceInter;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,7 +35,7 @@ public class ApartListService implements ApartServiceInter{
 		System.out.println(keyword);
 		
 		try {
-			ArrayList<ApartDto2> apartDtos=apartIDao.searchApart(keyword);
+			ArrayList<ApartDto> apartDtos=apartIDao.searchApart(keyword);
 			System.out.println(apartDtos.get(0).getDanji());
 			model.addAttribute("apartDtos",apartDtos);
 		}catch(Exception e) {

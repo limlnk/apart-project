@@ -47,7 +47,7 @@ public class ApartFlatDto {
     //
     // count를 통한 검색
     private Long dealCount;   // count(price)
-    private Double avgPrice;  // avg(price)
+    private int avgPrice;  // avg(price)
     
     
     //위도 경도 검색
@@ -57,5 +57,26 @@ public class ApartFlatDto {
     String neLat;
     String neLng;
     int tradeCount;
+    
+    //차트 
+    String areaRange;
+    String priceRange;
+    
+    //줌레벨
+    int level;
+    
+    //가격대 검색
+    Long activeFilterPriceStart;
+    Long activeFilterPriceEnd;
+    
+    //평형별 검색
+    int activeFilterAreaStart;
+    int activeFilterAreaEnd;
 
+    //
+    int pyeongPrice;
+    
+    //
+    int rankNum;
+    
 }

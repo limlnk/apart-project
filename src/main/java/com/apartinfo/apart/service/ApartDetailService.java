@@ -6,8 +6,9 @@ import java.util.Map;
 import org.springframework.ui.Model;
 
 import com.apartinfo.apart.dao.ApartIDao;
-import com.apartinfo.apart.dto.ApartDto2;
+import com.apartinfo.apart.dto.ApartDto;
 import com.apartinfo.apart.dto.ApartFlatDto;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -33,9 +34,19 @@ public class ApartDetailService implements ApartServiceInter{
 		String apartId=request.getParameter("apartId");
 		Long apart_id=Long.parseLong(apartId);
 		
+		
+		
 		try {
 			ArrayList<ApartFlatDto> apartFlatDtos=apartIDao.apart_select_by_id(apart_id);
+			ArrayList<ApartFlatDto> apartAreaTradeDtos=apartIDao.apart_area_price_list(apart_id);
+			
+			System.out.println("apartAreaTradeDtos결과값:"+apartAreaTradeDtos.get(0).getPyeongPrice());
+			
+			ObjectMapper mapper=new ObjectMapper();
+			String apartAreaTradeJson=mapper.writeValueAsString(apartAreaTradeDtos);
+			
 			model.addAttribute("apartFlatDtos",apartFlatDtos);
+			model.addAttribute("apartAreaTradeJson",apartAreaTradeJson);
 		}catch(Exception e) {
 			e.printStackTrace();
 		}
