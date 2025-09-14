@@ -217,14 +217,12 @@
         <div class="section-title">🏠 아파트 기본정보</div>
         <table class="basic-info-table">
             <tr>
-                <th>아파트 ID</th>
-                <td>${firstApart.apartId}</td>
                 <th>시군구</th>
                 <td>${firstApart.sgg}</td>
             </tr>
             <tr>
-                <th>번지</th>
-                <td>${firstApart.bunji}</td>
+                <th>본번</th>
+                <td>${firstApart.bonbun}</td>
                 <th>부번</th>
                 <td>${firstApart.bubun}</td>
             </tr>
@@ -249,7 +247,7 @@
                 <thead>           	
                     <tr>
                         <th>번호</th>
-                        <th>거래 ID</th>
+                        <!--<th>거래 ID</th>-->
                        	<th>면적</th>
                         <th>계약년월</th>
                         <th>계약일</th>
@@ -261,14 +259,14 @@
                         <th>취소날짜</th>
                         <th>거래유형</th>
                         <th>중개사소재지</th>
-                        <th>등록일자</th>
+                        <th>등기일자</th>
                     </tr>
                 </thead>
                 <tbody>
                     <c:forEach var="apartFlatDto" items="${apartFlatDtos}" varStatus="status">
                         <tr>
                             <td><strong>${status.index + 1}</strong></td>
-                            <td>${apartFlatDto.apartOrderId}</td>
+                            <!--<td>${apartFlatDto.apartOrderId}</td>-->
                             <td>${apartFlatDto.area }㎡</td>
                             <td>${apartFlatDto.contractYm}</td>
                             <td>${apartFlatDto.contractDay}일</td>
@@ -280,6 +278,7 @@
                             <td>${apartFlatDto.cancelReason}</td>
                             <td>${apartFlatDto.dealType}</td>
                             <td>${apartFlatDto.realtorLoc}</td>
+							<!---->
                             <td>${apartFlatDto.regDate}</td>
                         </tr>
                     </c:forEach>

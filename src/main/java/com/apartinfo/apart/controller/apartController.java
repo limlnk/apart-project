@@ -209,6 +209,7 @@ public class ApartController {
 			            
 			            // 모든 셀 값을 안전하게 문자열로 변환
 			            String sgg = formatter.formatCellValue(cell2).trim();
+			            String bunji = formatter.formatCellValue(cell3).trim();
 			            String bonBun = formatter.formatCellValue(cell4).trim();
 			            String buBun = formatter.formatCellValue(cell5).trim();
 			            String danJi = formatter.formatCellValue(cell6).trim();
@@ -352,6 +353,8 @@ public class ApartController {
 			            // DTO 생성
 			            ApartDto apartDto = new ApartDto();
 			            apartDto.setSgg(sgg);
+			            //bunji 누락
+			            apartDto.setBunji(bunji);
 			            apartDto.setBonbun(bonBun);
 			            apartDto.setBubun(buBun);
 			            apartDto.setDanji(danJi);
