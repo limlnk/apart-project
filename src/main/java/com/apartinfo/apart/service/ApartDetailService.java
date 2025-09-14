@@ -43,6 +43,7 @@ public class ApartDetailService implements ApartServiceInter{
 			
 			System.out.println("apartAreaTradeDtos결과값:"+apartAreaTradeDtos.get(0).getPyeongPrice());
 			
+			//
 			ObjectMapper mapper=new ObjectMapper();
 			String apartAreaTradeJson=mapper.writeValueAsString(apartAreaTradeDtos);
 			
