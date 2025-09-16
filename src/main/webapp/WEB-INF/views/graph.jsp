@@ -10,53 +10,55 @@
 </head>
 <body>
 <%@ include file="./header.jsp" %>
-<h2>graph</h2>
 
-
-
-<div class="col-md-6 mb-4">			
-	<div class="card">
-		<div class="card-header">
-			<h5>월별 거래량 그래프</h5>
-		</div>
-		<div class="card-body">
-			<canvas id="myChart" width="400" height="400"></canvas>			
-		</div>
-	</div>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card mt-4">
+                <div class="card-header text-center">
+                    <h5>월별 거래량 그래프</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="myChart" width="400" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-
-
 <script>
-
-const apartMonthData=JSON.parse('${apartMonthsJson}')
-const monthContractYm=apartMonthData.map(function(a){
-	return a.contractYm;
-})
-const monthTradeCount=apartMonthData.map(function(a){
-	return a.tradeCount;
-})
-const ctx = document.getElementById('myChart').getContext('2d');
-new Chart(ctx, {
-  type: 'line', // bar, pie, doughnut 등 변경 가능
-  data: {
-    labels: monthContractYm,
-    datasets: [{
-      label: '월별 거래량 그래프',
-      data: monthTradeCount,
-      borderColor: 'blue',
-      backgroundColor: 'rgba(54,162,235,0.2)',
-      fill: true
-    }]
-  },
-  options: {
-    responsive: true,
-    plugins: {
-      legend: { position: 'top' }
-    }
-  }
+const apartMonthData = JSON.parse('${apartMonthsJson}');
+const monthContractYm = apartMonthData.map(function(a){
+    return a.contractYm;
+});
+const monthTradeCount = apartMonthData.map(function(a){
+    return a.tradeCount;
 });
 
+const ctx = document.getElementById('myChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: monthContractYm,
+        datasets: [{
+            label: '월별 거래량 그래프',
+            data: monthTradeCount,
+            borderColor: 'blue',
+            backgroundColor: 'rgba(54,162,235,0.2)',
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'top' }
+        }
+    }
+});
+
+// 차트 높이 조정
+document.getElementById('myChart').style.height = '300px';
 </script>
 
 </body>

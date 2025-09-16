@@ -154,7 +154,6 @@ public class ApartController {
 	
 	@RequestMapping("/uploadExcel")
 	public String uploadExcel(@RequestParam("file") MultipartFile file) {
-		
 		System.out.println("uploadExcel");
 		
 		try (InputStream is = file.getInputStream();
@@ -307,7 +306,6 @@ public class ApartController {
 			            
 			            //sgg와 danji로 검색해서 위도경도를 불러오는 구문
 			            
-			            
 			            String apikey="4e7e4d2b1d544d871a720858c31e72b2";
 	   	
 			            String query=sgg +" "+bonBun+" "+buBun;
@@ -348,7 +346,7 @@ public class ApartController {
 			            } else {
 			            	System.out.println("검색 결과 없음");
 			            }
-			            System.out.println("위도: " + latitude + ", 경도: " + longitude);
+						/* System.out.println("위도: " + latitude + ", 경도: " + longitude); */
 			            
 			            // DTO 생성
 			            ApartDto apartDto = new ApartDto();
@@ -379,8 +377,8 @@ public class ApartController {
 
 			            // 예시 출력
 			            System.out.println("처리 완료 - 행: " + (r+1) + ", 단지: " + danJi + ", 가격: " + price);
+			  
 			            
-			            // DB에 저장
 			            // DB에 저장
 			            try {
 			                Long apartId = null;

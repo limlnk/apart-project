@@ -14,11 +14,12 @@
 <meta charset="UTF-8">
 <title>아파트 상세정보</title>
 <style>
+
     body {
         font-family: 'Malgun Gothic', Arial, sans-serif;
         line-height: 1.6;
         margin: 0;
-        padding: 20px;
+        padding: 0px;
         background-color: #f8f9fa;
     }
 
@@ -219,6 +220,8 @@
             <tr>
                 <th>시군구</th>
                 <td>${firstApart.sgg}</td>
+                <th>번지</th>
+                <td>${firstApart.bunji}</td>
             </tr>
             <tr>
                 <th>본번</th>

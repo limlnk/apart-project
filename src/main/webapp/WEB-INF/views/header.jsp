@@ -202,7 +202,7 @@ if(pageName.contains(".")) {
             <a href="chart" class="<%= pageName.equals("chart") ? "active" : "" %>">차트분석</a>
             <a href="graph" class="<%= pageName.equals("graph") ? "active" : "" %>">그래프분석</a>
             <a href="rank" class="<%= pageName.equals("rank") ? "active" : "" %>">랭킹</a>
-            <a href="upload_excel" class="<%= pageName.equals("upload_excel") ? "active" : "" %>">업로드</a>
+            <%-- <a href="upload_excel" class="<%= pageName.equals("upload_excel") ? "active" : "" %>">업로드</a> --%>
         </nav>
     </div>
 </header>

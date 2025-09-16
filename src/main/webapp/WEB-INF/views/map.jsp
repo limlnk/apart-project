@@ -179,18 +179,7 @@
 <body>
 <%@ include file="./header.jsp" %>
 
-<h2>map</h2>
-
-<!--좌측에 카테고리 버튼-->
-<div id="button-container">
-	<button>인구</button>
-	<button>지역</button>
-	<button>유동</button>
-	<button>상승</button>
-	<button>하락</button>
-	<button>밀집</button>
-	
-</div>
+<br />
 
 <!-- 좌측 패널 -->
 <div id="side-panel" class="side-panel">
@@ -199,6 +188,7 @@
   
   <p id="panel-price"></p>
   <p id="panel-tradeCount"></p>
+  <p id="panel-maxprice"></p>
   <p id="panel-highestPrice"></p>
   <p id="panel-downTrade"></p>
   
@@ -246,7 +236,6 @@
 
 <!-- 지도 영역 -->
 <div id="map" style="width: 100%; height: 80vh;"></div>
-<div>map</div>
 
 <script type="text/javascript" src="//dapi.kakao.com/v2/maps/sdk.js?appkey=d1b3416f07275e5515d6e5f5f3fdb500"></script>
 
@@ -588,7 +577,7 @@ function openSidePanel(item) {
     
 	if(item.danji != null){
         document.getElementById('panel-title').innerText = item.danji;
-        document.getElementById('panel-price').innerText = '평균가격: ' + item.avgPrice;
+        document.getElementById('panel-price').innerText = '평균가격: ' + (item.avgPrice).toLocaleString()+"만원";
         document.getElementById('panel-tradeCount').innerText = '거래횟수: ' + item.tradeCount;
        
      	// 버튼 텍스트와 클릭 이벤트 설정
@@ -619,6 +608,10 @@ function openSidePanel(item) {
 	    // 지역 단위인 경우 차트와 거래내역 숨기기
         document.getElementById('price-chart-container').style.display = 'none';
         document.getElementById('trade-list-container').style.display = 'none';
+	}
+	
+	if(item.maxPrice!=0 && item.maxPrice!=null && item.maxPrice !=undefined){
+		document.getElementById('panel-maxprice').innerText='신고가:' + item.maxPrice;
 	}
 	
     const panel = document.getElementById('side-panel');

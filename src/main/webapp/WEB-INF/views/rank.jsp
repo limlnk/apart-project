@@ -3,6 +3,7 @@
 
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <!DOCTYPE html>
 <html>
@@ -163,7 +164,7 @@ h2 {
                         <th>시군구</th>
                         <th>단지명</th>
                         <th>면적(㎡)</th>
-                        <th>가격(만원)</th>
+                        <th>가격</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -209,7 +210,8 @@ h2 {
                         <td>${apartDto.sgg}</td>
                         <td>${apartDto.danji}</td>
                         <td class="trade-count">${apartDto.tradeCount}건</td>
-                        <td class="avg-price">${apartDto.avgPrice}만원</td>
+                        <%-- <td class="avg-price">${apartDto.avgPrice}만원</td> --%>
+                        <td><fmt:formatNumber value="${apartDto.avgPrice/10000 }" pattern="#,###0.0"/>억</td>
                     </tr>
                     </c:forEach>
                 </tbody>
@@ -217,7 +219,7 @@ h2 {
         </div>
     </div>
 
-    <!-- 하단: 추가 랭킹들 -->
+   <%--  <!-- 하단: 추가 랭킹들 -->
     <div class="additional-rankings">
         <!-- 예시: 면적당 가격 순위 -->
         <div class="additional-ranking-card">
@@ -289,7 +291,7 @@ h2 {
                     </c:forEach>
                 </tbody>
             </table>
-        </div>
+        </div> --%>
     </div>
 </div>
 

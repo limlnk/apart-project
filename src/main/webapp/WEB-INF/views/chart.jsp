@@ -14,19 +14,36 @@
 <body>
 <%@ include file="./header.jsp" %>
 
-<h2>chart</h2>
+<!-- <h2>chart</h2> -->
+
+<br />
 
 <style>
-.radio-group{
-
-}
-
+    .chart-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .card {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .card-header h5 {
+        text-align: center;
+        margin: 0;
+    }
+    
+    .row {
+        justify-content: center;
+    }
 </style>
-
 <!-- 라디오 버튼에 따라서 표의 invisible 설정 -->
 <!-- 이거 active를 하는것이 옳은것  -->
-<div class="radio-group">
-    <!-- 라벨과 연결하여 접근성 개선 -->
+<!-- <div class="radio-group">
+    라벨과 연결하여 접근성 개선
     <div class="radio-item">
         <input id="regionprice" type="radio" name="chart" value="regionprice" onchange="showChart()">
         <label for="regionprice">지역별 평균 가격 차트</label>
@@ -51,7 +68,8 @@
         <input id="areatrade" type="radio" name="chart" value="areatrade" onchange="showChart()">
         <label for="areatrade">평형별 거래량 차트</label>
     </div>
-</div>
+</div> -->
+
 <script>
 /* function showChart() {
     const selectedChart = document.querySelector('input[name="chart"]:checked');
@@ -80,62 +98,63 @@
 } */
 </script>
 
-<div class="row">
-	<div id="chart-regionprice" class="chart-container col-md-6 mb-4">
-		<div class="card">
-			<div class="card-header">
-				<h5>지역별 평균 가격 차트</h5>
-			</div>
-			<div class="card-body">
-				<canvas id="myChart" width="400" height="400"></canvas>			
-			</div>
-		</div>
-	</div>
-	
-	<div id="chart-area" class="chart-container col-md-6 mb-4">
-		<div class="card">
-			<div class="card-header">
-				<h5>평형별 평균 가격 차트</h5>
-			</div>
-			<div class="card-body">
-				<canvas id="myChart2" width="400" height="400"></canvas>				
-			</div>
-		</div>
-	</div>
-	
-	<div id="chart-regiontrade" class="chart-container col-md-6 mb-4">
-		<div class="card">
-			<div class="card-header">
-				<h5>지역별 평균 거래량 차트</h5>
-			</div>
-			<div class="card-body">
-				<canvas id="myChart3" width="400" height="400"></canvas>				
-			</div>
-		</div>
-	</div>
-	
-	<div id="chart-pricetrade" class="chart-container col-md-6 mb-4">
-		<div class="card">
-			<div class="card-header">
-				<h5>가격대별 거래량 차트</h5>
-			</div>
-			<div class="card-body">
-				<canvas id="myChart4" width="400" height="400"></canvas>				
-			</div>
-		</div>
-	</div>
-	
-	<div id="chart-areatrade" class="chart-container col-md-6 mb-4">
-		<div class="card">
-			<div class="card-header">
-				<h5>평형별 거래량 차트</h5>
-			</div>
-			<div class="card-body">
-				<canvas id="myChart5" width="400" height="400"></canvas>				
-			</div>
-		</div>
-	</div>
-
+<div class="container-fluid">
+    <div class="row">
+        <div id="chart-regionprice" class="chart-container col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>지역별 평균 가격 차트</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="myChart" width="400" height="400"></canvas>			
+                </div>
+            </div>
+        </div>
+        
+        <div id="chart-area" class="chart-container col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>평형별 평균 가격 차트</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="myChart2" width="400" height="400"></canvas>				
+                </div>
+            </div>
+        </div>
+        
+        <div id="chart-regiontrade" class="chart-container col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>지역별 평균 거래량 차트</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="myChart3" width="400" height="400"></canvas>				
+                </div>
+            </div>
+        </div>
+        
+        <div id="chart-pricetrade" class="chart-container col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>가격대별 거래량 차트</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="myChart4" width="400" height="400"></canvas>				
+                </div>
+            </div>
+        </div>
+        
+        <div id="chart-areatrade" class="chart-container col-md-6 col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>평형별 거래량 차트</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="myChart5" width="400" height="400"></canvas>				
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 
@@ -349,7 +368,7 @@ const myChart5=new Chart(ctx5,{
 	data:{
 		labels: areaRange,
 		datasets:[{
-			label: '폏형별 거래량 차트',
+			label: '평형별 거래량 차트',
 			data: areaTradeCount,
 			backgroundColor:[
 				'rgba(255,199,132,1.0)',

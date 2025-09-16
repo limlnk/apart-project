@@ -76,27 +76,7 @@ public class ApartMapController {
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		/*
-		 * try {
-		 * 
-		 * // int zoom=Integer.parseInt(zoomLevel);
-		 * 
-		 * if(zoom>=12) { result=apartIDao.getApartWithDo(); }else if(11 >= zoom ||zoom
-		 * >=10) { result=apartIDao.getApartWithSi(); }else if(9>= zoom || zoom >=8) {
-		 * result=apartIDao.getApartWithGu(); }else if(7>=zoom ||zoom>=6) {
-		 * result=apartIDao.getApartWithDong(); }else if(5>= zoom) {
-		 * result=apartIDao.getApartWithApart(); } }
-		 */
-
-		// 서비스를 쓰는 것을 잘 못알아보겠네
-
-		// 곧바로 mapper호출
-		// 서비스 호출
-
-		// 사용자의 위도 경도와 줌 정도 보낸다.
-		apartServiceInter = new ApartZoomService(apartIDao);
-		apartServiceInter.equals(model);
-
+		
 		return result;
 	}
 	/*
