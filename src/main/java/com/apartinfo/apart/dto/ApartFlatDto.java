@@ -79,6 +79,7 @@ public class ApartFlatDto {
     //
     int rankNum;
     
+    //
     int maxPrice;
-    
+    Double dropRate;
 }

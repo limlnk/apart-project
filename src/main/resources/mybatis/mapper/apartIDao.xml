@@ -343,35 +343,45 @@
 	<select id="apart_filter_price_highest" parameterType="com.apartinfo.apart.dto.ApartFlatDto" resultType="com.apartinfo.apart.dto.ApartFlatDto">
 	    SELECT 
 	        <choose>
-	            <when test="level &gt;= 10">
-	                SUBSTRING_INDEX(a.sgg, ' ', 1) AS location,
-	                AVG(a.latitude) as latitude,
-	                AVG(a.longitude) as longitude,
-	            </when>
-	            <when test="level &gt;= 7 and level &lt;= 9">
-	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1) AS location,
-	                AVG(a.latitude) as latitude,
-	                AVG(a.longitude) as longitude,
-	            </when>
-	            <when test="level &gt;= 5 and level &lt;= 7">
-	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1) AS location,
-	                AVG(a.latitude) as latitude,
-	                AVG(a.longitude) as longitude,
-	            </when>
-	            <otherwise>
-	                a.apart_id AS apartId,
-	                a.danji,
-	                a.latitude,
-	                a.longitude,
-	            </otherwise>
-	        </choose>
-			a.apart_id as apartId,
-			avg(recent.recent_max_price) as avgPrice,
-			a.sgg,
-		    MAX(recent.recent_max_price) AS maxPrice,  -- 해당 아파트의 최고가
-			recent.area as area,
-			COUNT(recent.area) AS tradeCount  -- 신고가 달성한 평형 수
-
+		        <when test="level &gt;= 10">
+		            SUBSTRING_INDEX(a.sgg, ' ', 1) AS location,
+		            AVG(a.latitude) as latitude,
+		            AVG(a.longitude) as longitude,
+		            AVG(recent.recent_max_price) as avgPrice,
+		            MAX(recent.recent_max_price) AS maxPrice,	-- 해당 아파트의 최고가
+		            COUNT(*) AS tradeCount,						 -- 신고가 달성한 평형 수
+		            COUNT(DISTINCT a.apart_id) as apartCount
+		        </when>
+		        <when test="level &gt;= 7 and level &lt;= 9">
+		            SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1) AS location,
+		            AVG(a.latitude) as latitude,
+		            AVG(a.longitude) as longitude,
+		            AVG(recent.recent_max_price) as avgPrice,
+		            MAX(recent.recent_max_price) AS maxPrice,	-- 해당 아파트의 최고가
+		            COUNT(*) AS tradeCount,						 -- 신고가 달성한 평형 수
+		            COUNT(DISTINCT a.apart_id) as apartCount
+		        </when>
+		        <when test="level &gt;= 5 and level &lt;= 7">
+		            SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1) AS location,
+		            AVG(a.latitude) as latitude,
+		            AVG(a.longitude) as longitude,
+		            AVG(recent.recent_max_price) as avgPrice,
+		            MAX(recent.recent_max_price) AS maxPrice,	-- 해당 아파트의 최고가
+		            COUNT(*) AS tradeCount,						 -- 신고가 달성한 평형 수
+		            COUNT(DISTINCT a.apart_id) as apartCount
+		        </when>
+		        <otherwise>
+		            a.apart_id AS apartId,
+		            a.danji,
+		            a.latitude,
+		            a.longitude,
+		            a.sgg,
+		            recent.recent_max_price as avgPrice,
+		            recent.recent_max_price AS maxPrice,
+		            recent.area as area,
+		            recent.recent_count AS tradeCount
+		        </otherwise>
+		    </choose>
 	    FROM apart a
 	    INNER JOIN (
 	    	 select apart_id,area,max(price) as recent_max_price 
@@ -400,7 +410,8 @@
 	            GROUP BY SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1)
 	        </when>
 	        <otherwise>
-	            GROUP BY a.apart_id, a.danji, a.latitude, a.longitude
+	            GROUP BY a.apart_id, a.danji, a.latitude, a.longitude,a.sgg
+	            ,recent.area, recent.recent_max_price, recent.recent_count
 	        </otherwise>
 	    </choose>
 			ORDER BY maxPrice DESC;	
@@ -459,47 +470,43 @@
 	                SUBSTRING_INDEX(a.sgg, ' ', 1) AS location,
 	                AVG(pda.latest_price) as avgPrice,        -- 평균 최신가격
 					COUNT(*) as tradeCount,                   -- 하락거래 건수
-					AVG(pda.price_change_rate) as avgDropRate,  -- 평균 하락률
+					AVG(pda.price_change_rate) as dropRate,  -- 평균 하락률
 	                AVG(a.latitude) as latitude,
-	                AVG(a.longitude) as longitude,
+	                AVG(a.longitude) as longitude
 	            </when>
 	            <when test="level &gt;= 7 and level &lt;= 9">
 	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 2), ' ', -1) AS location,
 	                AVG(pda.latest_price) as avgPrice,        -- 평균 최신가격
 					COUNT(*) as tradeCount,                   -- 하락거래 건수
-					AVG(pda.price_change_rate) as avgDropRate,  -- 평균 하락률
+					AVG(pda.price_change_rate) as dropRate,  -- 평균 하락률
 	                AVG(a.latitude) as latitude,
-	                AVG(a.longitude) as longitude,
+	                AVG(a.longitude) as longitude
 	            </when>
 	            <when test="level &gt;= 5 and level &lt;= 7">
 	                SUBSTRING_INDEX(SUBSTRING_INDEX(a.sgg, ' ', 3), ' ', -1) AS location,
 	                AVG(pda.latest_price) as avgPrice,        -- 평균 최신가격
 					COUNT(*) as tradeCount,                   -- 하락거래 건수
-					AVG(pda.price_change_rate) as avgDropRate,  -- 평균 하락률
+					AVG(pda.price_change_rate) as dropRate,  -- 평균 하락률
 	                AVG(a.latitude) as latitude,
-	                AVG(a.longitude) as longitude,
+	                AVG(a.longitude) as longitude
 	            </when>
 	            <otherwise>
 	                a.apart_id AS apartId,
 	               	a.sgg,
 	                a.danji,
-	                AVG(pda.latest_price) as avgPrice,        -- 평균 최신가격
-					COUNT(*) as tradeCount,                   -- 하락거래 건수
-					AVG(pda.price_change_rate) as avgDropRate,  -- 평균 하락률
 	                a.latitude,
 	                a.longitude,
 	                pda.area,
-				    pda.latest_price AS currentPrice,
+				    pda.latest_price AS avgPrice,
 				    pda.latest_ym AS currentYm,
 				    pda.previous_price AS prevPrice,
 				    pda.previous_ym AS prevYm,
 				    pda.price_diff AS priceDrop,
 				   	pda.price_change_rate AS dropRate,
 					ABS(pda.price_diff) AS dropAmount,
-					1 as tradeCount,
+					1 as tradeCount
 	            </otherwise>
 	        </choose>
-		    a.apart_id AS apartId
 		FROM apart a
 		INNER JOIN price_drop_analysis pda ON a.apart_id = pda.apart_id
 		WHERE a.latitude BETWEEN #{swLat} AND #{neLat}
@@ -521,7 +528,8 @@
 	        </otherwise>
 	    </choose>
 	    
-		ORDER BY pda.price_change_rate ASC, pda.price_diff ASC;  -- 하락률이 큰 순서
+		
+		ORDER BY dropRate ASC  -- dropRate로 통일
 	</select>
 	
 	

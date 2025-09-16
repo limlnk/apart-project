@@ -189,6 +189,7 @@
   <p id="panel-price"></p>
   <p id="panel-tradeCount"></p>
   <p id="panel-maxprice"></p>
+  <p id="panel-dropRate"></p>
   <p id="panel-highestPrice"></p>
   <p id="panel-downTrade"></p>
   
@@ -610,8 +611,13 @@ function openSidePanel(item) {
         document.getElementById('trade-list-container').style.display = 'none';
 	}
 	
+	//신고가
 	if(item.maxPrice!=0 && item.maxPrice!=null && item.maxPrice !=undefined){
 		document.getElementById('panel-maxprice').innerText='신고가:' + item.maxPrice;
+	}
+	//하락거래
+	if(item.dropRate!=0 && item.dropRate!=null && item.dropRate !=undefined){
+		document.getElementById('panel-dropRate').innerText=' 하락률:' + item.dropRate+'%';
 	}
 	
     const panel = document.getElementById('side-panel');
