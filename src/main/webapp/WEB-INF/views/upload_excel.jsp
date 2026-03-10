@@ -1,3 +1,4 @@
+
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <!DOCTYPE html>
@@ -7,8 +8,11 @@
 <title>Insert title here</title>
 </head>
 <body>
-<%@ include file="../header.jsp" %>
+<h2>upload excel</h2>
 
-<h2>chart</h2>
+<form action="/uploadExcel" method="post" enctype="multipart/form-data">
+    <input type="file" name="file"/>
+    <button type="submit">엑셀 업로드</button>
+</form>
 </body>
 </html>

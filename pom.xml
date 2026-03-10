@@ -5,13 +5,14 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.5.4</version>
+		<version>3.5.5</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.apart</groupId>
+	<groupId>com.tech</groupId>
 	<artifactId>apart</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>projectpractice-1</name>
+	<name>apart</name>
+
 	<description>Demo project for Spring Boot</description>
 	<url/>
 	<licenses>
@@ -90,12 +91,20 @@
 		    <artifactId>json</artifactId>
 		    <version>20230227</version>
 		</dependency>
-
+		
+		<!--read excel apache.poi-->
 		<dependency>
-			<groupId>com.tech</groupId>
-			<artifactId>prjm09replyboard_list</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
+		    <groupId>org.apache.poi</groupId>
+		    <artifactId>poi</artifactId>
+		    <version>5.2.5</version>
 		</dependency>
+		<dependency>
+		    <groupId>org.apache.poi</groupId>
+		    <artifactId>poi-ooxml</artifactId>
+		    <version>5.2.5</version>
+		</dependency>
+		
+
 	</dependencies>
 
 	<build>

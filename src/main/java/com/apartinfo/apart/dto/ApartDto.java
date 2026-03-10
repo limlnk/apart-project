@@ -1,17 +1,29 @@
 package com.apartinfo.apart.dto;
 
+import java.math.BigDecimal;
+import java.util.Date;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class ApartDto {
-	long apart_id;
-    String aptNm;
-    int buildYear;
-    String roadNm;
-    String roadNmBonbun;
-    String roadNmBubun;
-    String sggCd;
-    String umdCd;
-    String umdNm;
+    Long apartId;
+    String sgg;
+    String bunji;
     String bonbun;
     String bubun;
-    String landCd;
-    String landLeaseholdGbn;       
+    String danji;
+    int buildYear;
+    String roadName;
+    
+    //
+    BigDecimal latitude;
+    BigDecimal longitude;
 }
